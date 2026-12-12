@@ -1,8 +1,14 @@
 import { createBrowserClient } from "@supabase/ssr";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "./env";
 
-/** Browser Supabase client. Returns null in demo mode (no env vars). */
-export function createClient() {
+let cached: SupabaseClient | null = null;
+
+/** Browser Supabase client (singleton). Returns null in demo mode. */
+export function createClient(): SupabaseClient | null {
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return null;
-  return createBrowserClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  if (!cached) {
+    cached = createBrowserClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  }
+  return cached;
 }

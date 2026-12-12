@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { useAuth } from "@/components/AuthProvider";
 import { createClient } from "@/lib/supabase/client";
 import type { Category } from "@/lib/types";
 
 type State = "idle" | "sending" | "done" | "error" | "demo";
 
 export default function SubmitForm({ categories }: { categories: Category[] }) {
+  const { user } = useAuth();
   const [state, setState] = useState<State>("idle");
   const [message, setMessage] = useState("");
 
@@ -19,7 +21,9 @@ export default function SubmitForm({ categories }: { categories: Category[] }) {
       category: String(form.get("category") ?? ""),
       description: String(form.get("description") ?? "").trim(),
       submitter_name: String(form.get("submitter_name") ?? "").trim() || null,
-      submitter_email: String(form.get("submitter_email") ?? "").trim() || null,
+      submitter_email:
+        String(form.get("submitter_email") ?? "").trim() || user?.email || null,
+      submitted_by: user?.id ?? null,
       status: "pending",
     };
 
@@ -124,6 +128,9 @@ export default function SubmitForm({ categories }: { categories: Category[] }) {
       </button>
       <p className="font-mono text-xs leading-relaxed text-mist-700">
         // open-source tools only. submissions are reviewed before publishing.
+        {user
+          ? " you are logged in — track this submission under Bookmarks."
+          : " log in first if you want to track your submission."}
       </p>
     </form>
   );

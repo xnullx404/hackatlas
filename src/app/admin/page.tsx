@@ -1,5 +1,7 @@
 import Link from "next/link";
+import AccessDenied from "@/components/admin/AccessDenied";
 import DemoNotice from "@/components/admin/DemoNotice";
+import { isAdminServer } from "@/lib/auth-server";
 import { getCategories, getTools } from "@/lib/data";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
@@ -7,6 +9,7 @@ import { formatStars } from "@/lib/types";
 
 export default async function AdminDashboardPage() {
   if (!isSupabaseConfigured) return <DemoNotice />;
+  if (!(await isAdminServer())) return <AccessDenied />;
 
   const [tools, categories] = await Promise.all([getTools(), getCategories()]);
   const supabase = await createClient();

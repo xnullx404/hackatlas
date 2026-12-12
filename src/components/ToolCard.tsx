@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BookmarkButton from "@/components/BookmarkButton";
 import { formatStars, type Tool } from "@/lib/types";
 
 const DIFFICULTY_STYLES: Record<Tool["difficulty"], string> = {
@@ -33,8 +34,11 @@ export default function ToolCard({
         <h3 className="font-mono text-base font-bold text-mist-100 transition group-hover:text-phosphor-300">
           {tool.name}
         </h3>
-        <span className="shrink-0 font-mono text-[13px] text-amber2-400">
-          ★ {formatStars(tool.stars)}
+        <span className="flex shrink-0 items-center gap-2">
+          <span className="font-mono text-[13px] text-amber2-400">
+            ★ {formatStars(tool.stars)}
+          </span>
+          <BookmarkButton slug={tool.slug} toolName={tool.name} />
         </span>
       </div>
       <p className="mt-2 line-clamp-2 flex-1 text-sm leading-relaxed text-mist-300">

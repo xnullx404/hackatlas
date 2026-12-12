@@ -37,7 +37,24 @@ export interface Submission {
   description: string;
   submitter_name?: string | null;
   submitter_email?: string | null;
+  /** auth.users id when submitted while logged in, else null */
+  submitted_by?: string | null;
   status: "pending" | "approved" | "rejected";
+  created_at?: string;
+}
+
+export type Role = "user" | "admin";
+
+export interface Profile {
+  id: string;
+  email: string | null;
+  role: Role;
+  created_at?: string;
+}
+
+export interface Bookmark {
+  user_id: string;
+  tool_slug: string;
   created_at?: string;
 }
 

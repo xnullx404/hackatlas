@@ -12,8 +12,8 @@ export default function DemoNotice() {
       </p>
       <ol className="mt-4 list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-mist-300">
         <li>Create a free project at supabase.com</li>
-        <li>Run <code className="font-mono text-phosphor-300">supabase/schema.sql</code> then <code className="font-mono text-phosphor-300">supabase/seed.sql</code> in the SQL editor</li>
-        <li>Create your admin user under Authentication → Users</li>
+        <li>Run <code className="font-mono text-phosphor-300">supabase/schema.sql</code>, then <code className="font-mono text-phosphor-300">supabase/migration-users.sql</code>, then <code className="font-mono text-phosphor-300">supabase/seed.sql</code> in the SQL editor</li>
+        <li>Create your admin user under Authentication → Users, then run the make-me-admin update at the end of the migration with your email</li>
         <li>
           Set <code className="font-mono text-phosphor-300">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
           <code className="font-mono text-phosphor-300">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>{" "}

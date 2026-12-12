@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/admin", "/admin/"],
+        disallow: ["/admin", "/admin/", "/bookmarks", "/login", "/signup", "/forgot-password", "/reset-password", "/auth/"],
       },
     ],
     sitemap: "https://hackatlas.me/sitemap.xml",

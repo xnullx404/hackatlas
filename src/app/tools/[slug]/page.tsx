@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import BookmarkButton from "@/components/BookmarkButton";
 import CommandBlock from "@/components/CommandBlock";
 import ToolCard, { DifficultyBadge } from "@/components/ToolCard";
 import {
@@ -150,6 +151,9 @@ export default async function ToolDetailPage({
             >
               View on GitHub ↗
             </a>
+            <div className="mt-3">
+              <BookmarkButton slug={tool.slug} toolName={tool.name} variant="detail" />
+            </div>
             <p className="mt-3 break-all text-center font-mono text-[11px] text-mist-700">
               {tool.github_url.replace("https://github.com/", "github.com/")}
             </p>

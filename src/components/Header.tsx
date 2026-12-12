@@ -1,10 +1,11 @@
 import Link from "next/link";
+import AuthNav from "@/components/AuthNav";
 
 const NAV = [
-  { href: "/tools", label: "Tools" },
-  { href: "/categories", label: "Categories" },
-  { href: "/submit", label: "Submit" },
-  { href: "/about", label: "About" },
+  { href: "/tools", label: "Tools", className: "" },
+  { href: "/categories", label: "Categories", className: "hidden sm:block" },
+  { href: "/submit", label: "Submit", className: "hidden md:block" },
+  { href: "/about", label: "About", className: "hidden lg:block" },
 ];
 
 export default function Header() {
@@ -27,17 +28,18 @@ export default function Header() {
             <Link
               key={item.href}
               href={item.href}
-              className="rounded-md px-2.5 py-2 font-mono text-[13px] text-mist-300 transition hover:bg-ink-800 hover:text-phosphor-300 sm:px-3.5"
+              className={`rounded-md px-2.5 py-2 font-mono text-[13px] text-mist-300 transition hover:bg-ink-800 hover:text-phosphor-300 sm:px-3.5 ${item.className}`}
             >
               {item.label}
             </Link>
           ))}
           <Link
             href="/submit"
-            className="ml-1 hidden rounded-lg bg-phosphor-500 px-4 py-2 font-mono text-[13px] font-semibold text-ink-950 transition hover:bg-phosphor-400 md:inline-block"
+            className="ml-1 hidden rounded-lg bg-phosphor-500 px-4 py-2 font-mono text-[13px] font-semibold text-ink-950 transition hover:bg-phosphor-400 xl:inline-block"
           >
             + Add tool
           </Link>
+          <AuthNav />
         </nav>
       </div>
     </header>

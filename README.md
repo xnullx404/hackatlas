@@ -2,14 +2,14 @@
 
 **hackatlas.me** — a global directory of open-source ethical hacking tools curated from GitHub.
 
-Every tool gets a plain-English description, difficulty rating, install command with a copy button, a real usage example, and a link to the official repository. Visitors can search, filter, and submit tools; the owner manages everything from a built-in admin panel.
+Every tool gets a plain-English description, difficulty rating, install command with a copy button, a real usage example, and a link to the official repository. Visitors can search, filter, and submit tools; registered users can bookmark tools and track their submissions; the owner manages everything from a built-in, role-protected admin panel.
 
 > ⚠️ Educational and authorized testing only. See `/disclaimer` on the site.
 
 ## Stack
 
 - **Next.js 15** (App Router, TypeScript) + **Tailwind CSS** — dark terminal-inspired theme
-- **Supabase** — Postgres database + Auth (single admin)
+- **Supabase** — Postgres database + Auth (public accounts with role-based access: `user` / `admin`)
 - **Vercel** — hosting (free tier is plenty)
 
 **Demo mode:** with no Supabase env vars set, the site renders fully from the bundled seed catalog (31 tools, 9 categories) and the admin panel shows setup instructions. Connect Supabase when ready — no code changes needed.
@@ -27,9 +27,9 @@ That works immediately in demo mode. To connect your real database, do the Supab
 ## Supabase setup (one time, ~10 minutes)
 
 1. Create a free project at [supabase.com](https://supabase.com) (any region; pick one close to your audience).
-2. In the dashboard go to **SQL Editor → New query**, paste the contents of [`supabase/schema.sql`](supabase/schema.sql), and run it. This creates the `categories`, `tools`, and `submissions` tables with row-level security: public read on the catalog, public insert-only on submissions, full access for authenticated admins.
+2. In the dashboard go to **SQL Editor → New query**, paste the contents of [`supabase/schema.sql`](supabase/schema.sql), and run it. This creates the `categories`, `tools`, and `submissions` tables with row-level security. Then run [`supabase/migration-users.sql`](supabase/migration-users.sql) the same way — it adds `profiles` (roles), `bookmarks`, and locks catalog writes to the `admin` role only. **Do not skip the migration**: without it, any logged-in user has full write access.
 3. Run [`supabase/seed.sql`](supabase/seed.sql) the same way to load the starter catalog (9 categories, 31 tools). Safe to re-run — it upserts on slug.
-4. Create your admin login: **Authentication → Users → Add user** — your email + a strong password. Then go to **Authentication → Providers → Email** and **disable public sign-ups** (this is a single-admin site; anyone who can sign up would get admin write access).
+4. Create your admin login: **Authentication → Users → Add user** — your email + a strong password. Then make that account admin by running the final `update public.profiles set role = 'admin' where email = 'YOUR_EMAIL';` line from the migration (with your email). Public sign-ups can stay **disabled** until you finish the rollout below.
 5. Get your keys: **Project Settings → API** — copy the **Project URL** and the **anon public** key.
 6. Set the environment variables (see `.env.example`):
    - Locally: create `.env.local` with `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
@@ -37,6 +37,33 @@ That works immediately in demo mode. To connect your real database, do the Supab
 7. Restart / redeploy. Visit `/admin`, log in, and you're in.
 
 The `SUPABASE_SERVICE_ROLE_KEY` (same API settings page) is only needed for the optional star-refresh script. Never expose it in the browser or commit it.
+
+## Public user accounts (login, sign-up, bookmarks)
+
+Visitors can create accounts at `/signup`, log in at `/login`, bookmark tools (⚐ flag on any tool card / tool page), and track their submissions at `/bookmarks`. Authorization is **role-based**: regular users can only touch their own bookmarks and read their own submissions; only a profile with `role = 'admin'` can write the catalog or review submissions. Middleware, every admin page, and row-level security all enforce this independently — being logged in is never enough.
+
+### Rollout order — follow exactly ⚠️
+
+If the site is already live with the old single-admin setup, do these **in this order**:
+
+1. **Run [`supabase/migration-users.sql`](supabase/migration-users.sql)** in Supabase → SQL Editor. This creates `profiles` + `bookmarks`, backfills a profile for your existing account, and replaces the old "any authenticated user can write" policies with admin-role-only policies.
+2. **Make yourself admin**: run the final line of the migration with your real email:
+   ```sql
+   update public.profiles set role = 'admin' where email = 'YOUR_EMAIL';
+   ```
+3. **Deploy the new code**: upload/commit the changed files to GitHub; Vercel auto-deploys. Log in at `/admin` and confirm you still get in.
+4. **Only now re-enable sign-ups**: Supabase → **Authentication → Sign In / Providers → Email** → turn **"Allow new users to sign up"** back ON.
+
+> 🚨 **Why the order matters**
+> - Enabling sign-ups **before step 1** would give any stranger who registers full write access to your catalog (the old policies trust every logged-in user).
+> - Deploying the new code **before step 2** locks you out of `/admin` (the new code requires the `admin` role) until you run that one SQL update. Not fatal — just run it and log in again — but avoid the scare.
+
+### Auth settings worth knowing
+
+- **Email confirmation** (Authentication → Providers → Email → "Confirm email"): if **ON**, new users must click a confirmation link before they can log in (the sign-up page tells them to check their inbox). If **OFF**, sign-up logs them in immediately. Either works with this code; ON is safer against spam accounts.
+- **Redirect URLs** (Authentication → URL Configuration): set **Site URL** to your production domain (e.g. `https://hackatlas.me`) and add `https://hackatlas.me/auth/callback` (plus your `*.vercel.app` equivalent, and `http://localhost:3000/auth/callback` for local dev) to **Redirect URLs**. Confirmation and password-reset emails link through `/auth/callback`; if the URL is not allow-listed, Supabase falls back to the Site URL and the link will not log the user in.
+- **Password reset** works out of the box: `/forgot-password` emails a link that lands on `/reset-password` via the same callback route.
+- Supabase's built-in email sender is rate-limited and meant for testing; if sign-ups grow, connect a custom SMTP provider under Authentication → Emails.
 
 ## Deploy to Vercel (free)
 
@@ -57,7 +84,7 @@ The `SUPABASE_SERVICE_ROLE_KEY` (same API settings page) is only needed for the 
 
 ## Using the admin panel
 
-Go to `/admin` and log in with the Supabase user you created.
+Go to `/admin` and log in with an account whose profile role is `admin` (see rollout above). Regular user accounts are redirected away — the header only shows the Admin link to admins.
 
 - **Dashboard** — counts for tools, categories, pending submissions, featured tools.
 - **Tools** — add/edit/delete tools, toggle "featured" (homepage picks). Slug auto-generates from the name if left blank.
@@ -85,15 +112,18 @@ Add `GITHUB_TOKEN=...` (a personal access token, no scopes needed) if you hit Gi
 ```
 src/
   app/                  Pages (home, tools, categories, about, disclaimer,
-                        submit, admin/*, sitemap, robots)
-  components/           Header, Footer, ToolCard, filters, admin UI
+                        submit, login, signup, forgot/reset-password,
+                        bookmarks, auth/callback, admin/*, sitemap, robots)
+  components/           Header, Footer, ToolCard, filters, auth UI, admin UI
   lib/
     data.ts             Data layer — Supabase when configured, seed data otherwise
     seed-*.json         Bundled catalog (demo mode + seed.sql source)
-    supabase/           Browser/server clients, env detection
-  middleware.ts         Protects /admin routes (Supabase Auth)
+    supabase/           Browser/server/public clients, env detection
+    auth-server.ts      Server-side admin-role check for admin pages
+  middleware.ts         Protects /admin routes (login + admin role required)
 supabase/
   schema.sql            Tables + row-level-security policies
+  migration-users.sql   Profiles/roles, bookmarks, admin-only write policies
   seed.sql              Starter catalog (generated: npm run seed:sql)
 scripts/
   seed-to-sql.mjs       Regenerates seed.sql from the JSON catalog
