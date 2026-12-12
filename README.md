@@ -138,6 +138,25 @@ If you edit the JSON catalog in `src/lib/`, regenerate the SQL with:
 npm run seed:sql
 ```
 
+## Mission Planner & comparisons (flagship)
+
+`/missions` is the differentiator: pick a goal (bug bounty recon, web app
+audit, OSINT investigation, network assessment, password audit), enter a
+target, skill level and OS, and get a chained step-by-step workflow of
+catalog tools — why each step exists, the exact target-filled command,
+expected output and tips. Plans export as a `.sh` script or Markdown
+checklist, share via URL, tick off as a checklist, and save to the user's
+account. Content lives in `src/lib/missions.ts` — add a mission there and
+it appears everywhere automatically. `/compare` holds verdict-first tool
+comparisons (`src/lib/comparisons.ts`).
+
+**Owner step for account-saved missions:** run
+`supabase/migration-missions.sql` once in the Supabase SQL Editor. Until
+then the planner still works fully; saves fall back to the visitor's
+browser storage and the bookmarks page simply shows no saved missions.
+
+Research behind this feature: `research/overnight-research.md`.
+
 ## License / content note
 
 HackAtlas links to third-party open-source projects; all tool names and repositories belong to their respective owners. Listing a tool is not an endorsement by its authors.

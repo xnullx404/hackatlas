@@ -3,8 +3,10 @@ import AuthNav from "@/components/AuthNav";
 import { CrosshairIcon } from "@/components/icons";
 
 const NAV = [
+  { href: "/missions", label: "Missions", className: "" },
   { href: "/tools", label: "Tools", className: "" },
-  { href: "/categories", label: "Categories", className: "hidden sm:block" },
+  { href: "/compare", label: "Compare", className: "hidden sm:block" },
+  { href: "/categories", label: "Categories", className: "hidden md:block" },
   { href: "/submit", label: "Submit", className: "hidden md:block" },
   { href: "/about", label: "About", className: "hidden lg:block" },
 ];

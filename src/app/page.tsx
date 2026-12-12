@@ -155,6 +155,65 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* ── Mission Planner (flagship) ───────────────────────── */}
+      <section className="relative mx-auto max-w-7xl px-4 pt-20 sm:px-6">
+        <Reveal>
+          <div className="glass card-sheen relative overflow-hidden rounded-3xl p-7 sm:p-10">
+            <div
+              aria-hidden="true"
+              className="bg-topo pointer-events-none absolute inset-0 opacity-60"
+            />
+            <div className="relative grid items-center gap-8 lg:grid-cols-[1.2fr_1fr]">
+              <div>
+                <p className="eyebrow">$ ./hackatlas --plan-mission</p>
+                <h2 className="heading mt-2 text-3xl sm:text-5xl">
+                  Tools are on GitHub.
+                  <br />
+                  The <span className="text-gradient">flow</span> isn&apos;t.
+                </h2>
+                <p className="mt-4 max-w-xl text-mist-300">
+                  Pick a goal — bug bounty recon, web app audit, OSINT,
+                  network assessment, password audit — and the Mission
+                  Planner chains the atlas into an ordered plan: exact
+                  commands for your target, why each step exists, what
+                  output to expect. Export it as a script.
+                </p>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <Link href="/missions" className="btn-primary">
+                    Plan my mission →
+                  </Link>
+                  <Link href="/compare" className="btn-ghost">
+                    Tool verdicts
+                  </Link>
+                </div>
+              </div>
+              <div className="rounded-2xl border border-ink-600 bg-ink-950/80 p-5 font-mono text-xs leading-6 text-mist-300 shadow-terminal sm:text-[13px]">
+                <p className="text-mist-500"># bug-bounty-recon · example.com</p>
+                <p>
+                  <span className="text-phosphor-300">1</span> subfinder -d
+                  example.com <span className="text-mist-500">→ subs.txt</span>
+                </p>
+                <p>
+                  <span className="text-phosphor-300">2</span> httpx
+                  -tech-detect <span className="text-mist-500">→ live.txt</span>
+                </p>
+                <p>
+                  <span className="text-phosphor-300">3</span> ffuf -u
+                  https://example.com/FUZZ
+                </p>
+                <p>
+                  <span className="text-phosphor-300">4</span> nuclei -l
+                  live.txt -severity critical,high
+                </p>
+                <p className="mt-2 text-amber2-300">
+                  → prioritised hosts + candidate vulns
+                </p>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
       {/* ── Categories (bento) ───────────────────────────────── */}
       <section className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6">
         <Reveal>

@@ -6,8 +6,18 @@ import { DemoAuthNotice } from "@/components/auth/AuthShell";
 import { useAuth } from "@/components/AuthProvider";
 import ToolCard from "@/components/ToolCard";
 import { BookmarkIcon } from "@/components/icons";
+import { getMission } from "@/lib/missions";
 import { createClient } from "@/lib/supabase/client";
 import type { Category, Submission, Tool } from "@/lib/types";
+
+interface SavedMission {
+  id: string;
+  mission_slug: string;
+  target: string;
+  skill: string;
+  os: string;
+  created_at?: string;
+}
 
 const STATUS_STYLES: Record<Submission["status"], string> = {
   pending: "border-amber2-500/40 text-amber2-400",
@@ -24,6 +34,7 @@ export default function BookmarksClient({
 }) {
   const { configured, loading, user, bookmarks } = useAuth();
   const [submissions, setSubmissions] = useState<Submission[] | null>(null);
+  const [savedMissions, setSavedMissions] = useState<SavedMission[]>([]);
 
   useEffect(() => {
     const supabase = createClient();
@@ -39,6 +50,16 @@ export default function BookmarksClient({
       .order("created_at", { ascending: false })
       .then(({ data }) => {
         if (mounted) setSubmissions((data as Submission[] | null) ?? []);
+      });
+    supabase
+      .from("saved_missions")
+      .select("id, mission_slug, target, skill, os, created_at")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .then(({ data, error }) => {
+        // Table may not exist until migration-missions.sql runs — degrade quietly.
+        if (mounted && !error && data)
+          setSavedMissions(data as SavedMission[]);
       });
     return () => {
       mounted = false;
@@ -109,6 +130,52 @@ export default function BookmarksClient({
               />
             ))}
           </div>
+        )}
+      </section>
+
+      <section className="mt-14">
+        <h2 className="heading text-2xl">Saved missions</h2>
+        {savedMissions.length === 0 ? (
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-mist-300">
+            No saved mission plans yet. Build one in the{" "}
+            <Link
+              href="/missions"
+              className="text-phosphor-300 underline-offset-4 hover:underline"
+            >
+              Mission Planner →
+            </Link>{" "}
+            and save it here.
+          </p>
+        ) : (
+          <ul className="glass mt-5 divide-y divide-ink-700/60 overflow-hidden rounded-2xl">
+            {savedMissions.map((m) => (
+              <li
+                key={m.id}
+                className="flex flex-wrap items-center justify-between gap-3 px-5 py-4"
+              >
+                <div>
+                  <p className="font-display font-bold text-mist-100">
+                    {getMission(m.mission_slug)?.name ?? m.mission_slug}
+                    {m.target ? (
+                      <span className="text-gradient"> · {m.target}</span>
+                    ) : null}
+                  </p>
+                  <p className="mt-0.5 font-mono text-xs text-mist-500">
+                    {m.skill} · {m.os}
+                    {m.created_at
+                      ? ` · ${new Date(m.created_at).toLocaleDateString()}`
+                      : ""}
+                  </p>
+                </div>
+                <Link
+                  href={`/missions?mission=${m.mission_slug}&target=${encodeURIComponent(m.target)}&skill=${m.skill}&os=${m.os}`}
+                  className="btn-ghost px-4 py-2 text-xs"
+                >
+                  Reopen plan →
+                </Link>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
 
