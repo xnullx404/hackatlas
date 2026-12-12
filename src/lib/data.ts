@@ -1,5 +1,5 @@
 import { seedCategories, seedTools } from "./seed-data";
-import { createClient } from "./supabase/server";
+import { createPublicClient } from "./supabase/public";
 import type { Category, Tool } from "./types";
 
 /**
@@ -9,7 +9,7 @@ import type { Category, Tool } from "./types";
  */
 
 export async function getCategories(): Promise<Category[]> {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   if (supabase) {
     const { data, error } = await supabase
       .from("categories")
@@ -21,7 +21,7 @@ export async function getCategories(): Promise<Category[]> {
 }
 
 export async function getTools(): Promise<Tool[]> {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   if (supabase) {
     const { data, error } = await supabase
       .from("tools")
