@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { SearchIcon } from "@/components/icons";
 import { DIFFICULTIES, type Category } from "@/lib/types";
 
 export default function ToolFilters({
@@ -24,12 +25,12 @@ export default function ToolFilters({
   }
 
   const selectClass =
-    "rounded-lg border border-ink-600 bg-ink-850 px-3 py-2.5 font-mono text-[13px] text-mist-100 outline-none transition focus:border-phosphor-500/60";
+    "rounded-xl border border-ink-600/80 bg-ink-900/80 px-3 py-2.5 font-mono text-[13px] text-mist-100 outline-none backdrop-blur transition hover:border-ink-500 focus:border-phosphor-500/70 focus:ring-2 focus:ring-phosphor-500/20";
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-2 rounded-xl border border-ink-600 bg-ink-850 px-3 transition focus-within:border-phosphor-500/60">
-        <span className="font-mono text-phosphor-400">⌕</span>
+      <div className="flex items-center gap-2 rounded-2xl border border-ink-600/80 bg-ink-900/80 px-3 backdrop-blur transition duration-300 focus-within:border-phosphor-500/70 focus-within:shadow-glow">
+        <SearchIcon className="h-5 w-5 shrink-0 text-phosphor-400" />
         <input
           defaultValue={params.get("q") ?? ""}
           onChange={(e) => update("q", e.target.value)}

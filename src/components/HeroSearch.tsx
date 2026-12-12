@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { SearchIcon } from "@/components/icons";
 
 const QUICK = ["nmap", "subdomain", "sql injection", "password", "osint"];
 
@@ -15,12 +16,12 @@ export default function HeroSearch() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl">
+    <div className="w-full max-w-2xl">
       <form
         onSubmit={submit}
-        className="flex items-center gap-2 rounded-xl border border-ink-600 bg-ink-850/90 p-2 shadow-card transition focus-within:border-phosphor-500/60 focus-within:shadow-glow"
+        className="flex items-center gap-2 rounded-2xl border border-ink-600/80 bg-ink-900/80 p-2 shadow-card backdrop-blur transition duration-300 focus-within:border-phosphor-500/70 focus-within:shadow-glow"
       >
-        <span className="pl-2 font-mono text-phosphor-400">⌕</span>
+        <SearchIcon className="ml-2.5 h-5 w-5 shrink-0 text-phosphor-400" />
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
@@ -32,14 +33,14 @@ export default function HeroSearch() {
           Search
         </button>
       </form>
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+      <div className="mt-4 flex flex-wrap items-center gap-2">
         <span className="font-mono text-xs text-mist-700">trending:</span>
         {QUICK.map((term) => (
           <button
             key={term}
             type="button"
             onClick={() => router.push(`/tools?q=${encodeURIComponent(term)}`)}
-            className="rounded-full border border-ink-600 bg-ink-850 px-3 py-1 font-mono text-xs text-mist-300 transition hover:border-phosphor-500/50 hover:text-phosphor-300"
+            className="rounded-full border border-ink-600/80 bg-ink-900/60 px-3 py-1 font-mono text-xs text-mist-300 backdrop-blur transition duration-200 hover:-translate-y-px hover:border-phosphor-500/60 hover:text-phosphor-300 hover:shadow-glow-sm"
           >
             {term}
           </button>

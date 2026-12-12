@@ -13,10 +13,10 @@ export default async function AboutPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-      <p className="font-mono text-xs uppercase tracking-[0.3em] text-phosphor-400">
+      <p className="eyebrow animate-rise">
         $ cat about.txt
       </p>
-      <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
+      <h1 className="heading animate-rise mt-2 text-4xl sm:text-5xl" style={{ animationDelay: "60ms" }}>
         About HackAtlas
       </h1>
 
@@ -42,7 +42,7 @@ export default async function AboutPage() {
           learning project: Next.js, Supabase, and a lot of reading other
           people&apos;s READMEs.
         </p>
-        <h2 className="pt-4 font-mono text-sm font-bold uppercase tracking-[0.2em] text-phosphor-400">
+        <h2 className="eyebrow pt-6">
           How tools get listed
         </h2>
         <p>
@@ -54,7 +54,7 @@ export default async function AboutPage() {
           </Link>{" "}
           — submissions are reviewed before they appear on the map.
         </p>
-        <h2 className="pt-4 font-mono text-sm font-bold uppercase tracking-[0.2em] text-phosphor-400">
+        <h2 className="eyebrow pt-6">
           The ground rule
         </h2>
         <p>
@@ -71,7 +71,7 @@ export default async function AboutPage() {
 
       <div className="mt-12 flex flex-wrap gap-3">
         <Link href="/tools" className="btn-primary">
-          Explore the atlas →
+          Explore the atlas
         </Link>
         <Link href="/submit" className="btn-ghost">
           Submit a tool

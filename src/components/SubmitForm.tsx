@@ -52,7 +52,7 @@ export default function SubmitForm({ categories }: { categories: Category[] }) {
 
   if (state === "done") {
     return (
-      <div className="rounded-xl border border-phosphor-500/40 bg-ink-850 px-6 py-10 text-center">
+      <div className="glass animate-rise rounded-3xl border-phosphor-500/40 px-6 py-10 text-center">
         <p className="font-mono text-2xl text-phosphor-300">✓ submitted</p>
         <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-mist-300">
           Thanks — your tool is in the review queue. If it is open source,

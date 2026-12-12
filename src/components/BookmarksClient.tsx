@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { DemoAuthNotice } from "@/components/auth/AuthShell";
 import { useAuth } from "@/components/AuthProvider";
 import ToolCard from "@/components/ToolCard";
+import { BookmarkIcon } from "@/components/icons";
 import { createClient } from "@/lib/supabase/client";
 import type { Category, Submission, Tool } from "@/lib/types";
 
@@ -56,8 +57,8 @@ export default function BookmarksClient({
 
   if (!user) {
     return (
-      <div className="rounded-xl border border-ink-700 bg-ink-850 px-6 py-10 text-center">
-        <p className="font-mono text-2xl text-phosphor-300">⚐</p>
+      <div className="glass rounded-3xl px-6 py-10 text-center">
+        <BookmarkIcon className="mx-auto h-8 w-8 text-phosphor-300" />
         <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-mist-300">
           Log in to see the tools you have bookmarked and track your
           submissions. No account yet? Creating one is free.
@@ -81,17 +82,17 @@ export default function BookmarksClient({
   return (
     <div>
       <section>
-        <h2 className="text-xl font-bold tracking-tight">
+        <h2 className="heading text-2xl">
           Saved tools
           <span className="ml-3 font-mono text-sm font-normal text-mist-500">
             {savedTools.length} bookmarked
           </span>
         </h2>
         {savedTools.length === 0 ? (
-          <div className="mt-5 rounded-xl border border-ink-700 bg-ink-850 px-6 py-10 text-center">
-            <p className="font-mono text-2xl text-mist-500">⚐</p>
+          <div className="glass mt-5 rounded-3xl px-6 py-10 text-center">
+            <BookmarkIcon className="mx-auto h-8 w-8 text-mist-500" />
             <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-mist-300">
-              Nothing saved yet. Tap the ⚐ flag on any tool card to pin it
+              Nothing saved yet. Tap the bookmark icon on any tool card to pin it
               here for quick access.
             </p>
             <Link href="/tools" className="btn-primary mt-6">
@@ -112,7 +113,7 @@ export default function BookmarksClient({
       </section>
 
       <section className="mt-14">
-        <h2 className="text-xl font-bold tracking-tight">My submissions</h2>
+        <h2 className="heading text-2xl">My submissions</h2>
         {submissions === null ? (
           <p className="mt-4 font-mono text-sm text-mist-500">Loading…</p>
         ) : submissions.length === 0 ? (
@@ -127,7 +128,7 @@ export default function BookmarksClient({
             </Link>
           </p>
         ) : (
-          <ul className="mt-5 divide-y divide-ink-700/70 rounded-xl border border-ink-700 bg-ink-850">
+          <ul className="glass mt-5 divide-y divide-ink-700/60 overflow-hidden rounded-2xl">
             {submissions.map((sub) => (
               <li
                 key={sub.id}

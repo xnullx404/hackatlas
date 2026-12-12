@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import Reveal from "@/components/Reveal";
 import ToolCard from "@/components/ToolCard";
+import { CategoryIcon, categoryAccent } from "@/components/icons";
 import { getCategories, getCategoryBySlug, getTools } from "@/lib/data";
 
 export async function generateStaticParams() {
@@ -42,7 +44,7 @@ export default async function CategoryDetailPage({
     .sort((a, b) => b.stars - a.stars);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
       <nav className="font-mono text-[13px] text-mist-500">
         <Link href="/categories" className="hover:text-phosphor-300">
           categories
@@ -51,14 +53,12 @@ export default async function CategoryDetailPage({
         <span className="text-phosphor-300">{category.slug}</span>
       </nav>
 
-      <div className="mt-6 flex items-start gap-4">
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-phosphor-500/30 bg-ink-850 font-mono text-2xl text-phosphor-400">
-          {category.icon}
+      <div className="animate-rise mt-8 flex items-start gap-5">
+        <span className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border shadow-card ${categoryAccent(category.slug).tile} ${categoryAccent(category.slug).text}`}>
+          <CategoryIcon slug={category.slug} className="h-8 w-8" />
         </span>
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
-            {category.name}
-          </h1>
+          <h1 className="heading text-4xl sm:text-5xl">{category.name}</h1>
           <p className="mt-2 max-w-2xl leading-relaxed text-mist-300">
             {category.description}
           </p>
@@ -69,7 +69,7 @@ export default async function CategoryDetailPage({
       </div>
 
       {tools.length === 0 ? (
-        <div className="mt-10 rounded-xl border border-dashed border-ink-600 bg-ink-850 px-6 py-16 text-center">
+        <div className="glass mt-10 rounded-3xl border-dashed px-6 py-16 text-center">
           <p className="font-mono text-mist-300">
             No tools mapped here yet.
           </p>
@@ -79,8 +79,10 @@ export default async function CategoryDetailPage({
         </div>
       ) : (
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {tools.map((tool) => (
-            <ToolCard key={tool.slug} tool={tool} />
+          {tools.map((tool, i) => (
+            <Reveal key={tool.slug} delay={(i % 3) * 70} className="h-full">
+              <ToolCard tool={tool} />
+            </Reveal>
           ))}
         </div>
       )}

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
+import { BookmarkIcon } from "@/components/icons";
 
 /**
  * Bookmark toggle for tool cards and the tool detail page.
@@ -52,7 +53,7 @@ export default function BookmarkButton({
           saved ? "border-phosphor-500/60 text-phosphor-300" : ""
         }`}
       >
-        <span aria-hidden="true">{saved ? "⚑" : "⚐"}</span>
+        <BookmarkIcon filled={saved} className={`h-4 w-4 ${saved ? "animate-pop" : ""}`} />
         {saved ? "Bookmarked" : "Bookmark this tool"}
       </button>
     );
@@ -66,13 +67,13 @@ export default function BookmarkButton({
       aria-pressed={saved}
       aria-label={label}
       title={label}
-      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md border font-mono text-sm transition ${
+      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border transition duration-200 hover:scale-110 active:scale-95 ${
         saved
-          ? "border-phosphor-500/60 bg-phosphor-500/15 text-phosphor-300"
-          : "border-ink-600 text-mist-500 hover:border-phosphor-500/50 hover:text-phosphor-300"
+          ? "border-phosphor-500/60 bg-phosphor-500/15 text-phosphor-300 shadow-glow-sm"
+          : "border-ink-600/80 bg-ink-900/50 text-mist-500 hover:border-phosphor-500/50 hover:text-phosphor-300"
       }`}
     >
-      <span aria-hidden="true">{saved ? "⚑" : "⚐"}</span>
+      <BookmarkIcon filled={saved} className={`h-3.5 w-3.5 ${saved ? "animate-pop" : ""}`} />
     </button>
   );
 }

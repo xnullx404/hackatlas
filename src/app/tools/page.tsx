@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import ToolCard from "@/components/ToolCard";
+import Reveal from "@/components/Reveal";
 import ToolFilters from "@/components/ToolFilters";
 import { filterTools, getCategories, getTools, type ToolFilters as Filters } from "@/lib/data";
 
@@ -38,12 +39,10 @@ export default async function ToolsPage({
     categories.find((c) => c.slug === slug)?.name ?? slug;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-      <p className="font-mono text-xs uppercase tracking-[0.3em] text-phosphor-400">
-        $ ls ./tools
-      </p>
-      <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
-        All tools
+    <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+      <p className="eyebrow animate-rise">$ ls ./tools</p>
+      <h1 className="heading animate-rise mt-2 text-4xl sm:text-5xl" style={{ animationDelay: "60ms" }}>
+        All <span className="text-gradient">tools</span>
       </h1>
       <p className="mt-2 max-w-2xl text-mist-300">
         {tools.length} open-source security tools, curated from GitHub.
@@ -51,8 +50,19 @@ export default async function ToolsPage({
         usage examples.
       </p>
 
-      <div className="mt-8">
-        <Suspense>
+      <div className="sticky top-20 z-30 mt-8 rounded-3xl border border-ink-700/70 bg-ink-950/70 p-3 shadow-card backdrop-blur-xl">
+        <Suspense
+          fallback={
+            <div className="space-y-3" aria-hidden="true">
+              <div className="skeleton h-12" />
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <div key={i} className="skeleton h-11" />
+                ))}
+              </div>
+            </div>
+          }
+        >
           <ToolFilters
             categories={categories}
             languages={languages}
@@ -72,8 +82,8 @@ export default async function ToolsPage({
       </p>
 
       {results.length === 0 ? (
-        <div className="mt-6 rounded-xl border border-dashed border-ink-600 bg-ink-850 px-6 py-16 text-center">
-          <p className="font-mono text-lg text-mist-300">
+        <div className="glass mt-6 rounded-3xl border-dashed px-6 py-16 text-center">
+          <p className="font-display text-xl font-bold text-mist-100">
             404 — no tools match that query
           </p>
           <p className="mx-auto mt-2 max-w-md text-sm text-mist-500">
@@ -91,12 +101,10 @@ export default async function ToolsPage({
         </div>
       ) : (
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {results.map((tool) => (
-            <ToolCard
-              key={tool.slug}
-              tool={tool}
-              categoryName={categoryName(tool.category)}
-            />
+          {results.map((tool, i) => (
+            <Reveal key={tool.slug} delay={(i % 3) * 70} className="h-full">
+              <ToolCard tool={tool} categoryName={categoryName(tool.category)} />
+            </Reveal>
           ))}
         </div>
       )}

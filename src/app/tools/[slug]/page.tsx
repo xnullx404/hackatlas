@@ -3,7 +3,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import BookmarkButton from "@/components/BookmarkButton";
 import CommandBlock from "@/components/CommandBlock";
+import Reveal from "@/components/Reveal";
 import ToolCard, { DifficultyBadge } from "@/components/ToolCard";
+import {
+  ArrowUpRightIcon,
+  CategoryIcon,
+  GithubIcon,
+  StarIcon,
+  WarningIcon,
+  categoryAccent,
+} from "@/components/icons";
 import {
   getCategories,
   getRelatedTools,
@@ -57,11 +66,11 @@ export default async function ToolDetailPage({
     ["Language", tool.language],
     ["License", tool.license],
     ["Platforms", tool.platforms.join(", ")],
-    ["GitHub stars", `★ ${tool.stars.toLocaleString()} (${formatStars(tool.stars)})`],
+    ["GitHub stars", `${tool.stars.toLocaleString()} (${formatStars(tool.stars)})`],
   ];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
       <nav className="font-mono text-[13px] text-mist-500">
         <Link href="/tools" className="hover:text-phosphor-300">tools</Link>
         <span className="mx-2 text-mist-700">/</span>
@@ -82,53 +91,61 @@ export default async function ToolDetailPage({
       <div className="mt-6 grid gap-10 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-mono text-3xl font-extrabold tracking-tight sm:text-4xl">
-              {tool.name}
-            </h1>
+            {category && (
+              <span
+                className={`flex h-12 w-12 items-center justify-center rounded-xl border ${categoryAccent(category.slug).tile} ${categoryAccent(category.slug).text}`}
+              >
+                <CategoryIcon slug={category.slug} className="h-6 w-6" />
+              </span>
+            )}
+            <h1 className="heading text-4xl sm:text-5xl">{tool.name}</h1>
             <DifficultyBadge difficulty={tool.difficulty} />
             {tool.featured && (
-              <span className="rounded-full bg-phosphor-500/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-phosphor-300">
+              <span className="rounded-full bg-gradient-to-r from-phosphor-500/25 to-signal-400/20 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-phosphor-300">
                 featured
               </span>
             )}
           </div>
-          <p className="mt-3 text-lg leading-relaxed text-mist-300">
+          <p className="mt-4 text-lg leading-relaxed text-mist-300">
             {tool.tagline}
           </p>
           <p className="mt-5 leading-relaxed text-mist-300">
             {tool.description}
           </p>
 
-          <h2 className="mt-10 font-mono text-sm font-bold uppercase tracking-[0.2em] text-phosphor-400">
-            Install
-          </h2>
+          <h2 className="eyebrow mt-12">01 / install</h2>
           <div className="mt-3">
             <CommandBlock title="install" command={tool.install_command} />
           </div>
 
-          <h2 className="mt-8 font-mono text-sm font-bold uppercase tracking-[0.2em] text-phosphor-400">
-            Basic usage
-          </h2>
+          <h2 className="eyebrow mt-10">02 / basic usage</h2>
           <div className="mt-3">
             <CommandBlock title="usage" command={tool.usage_example} />
           </div>
 
-          <div className="mt-8 rounded-xl border border-amber2-500/30 bg-amber2-500/5 px-5 py-4 text-sm leading-relaxed text-mist-300">
-            <span className="font-mono font-bold text-amber2-400">⚠ authorized use only.</span>{" "}
+          <div className="mt-10 flex gap-3.5 rounded-2xl border border-amber2-500/30 bg-gradient-to-b from-amber2-500/10 to-amber2-500/5 px-5 py-4 text-sm leading-relaxed text-mist-300 backdrop-blur">
+            <WarningIcon className="mt-0.5 h-5 w-5 shrink-0 text-amber2-400" />
+            <p>
+            <span className="font-mono font-bold text-amber2-400">authorized use only.</span>{" "}
             Run {tool.name} only against systems you own or have explicit
             written permission to test — your lab, CTFs, or a scoped
             engagement. See the{" "}
-            <Link href="/disclaimer" className="text-amber2-400 underline">
+            <Link href="/disclaimer" className="text-amber2-400 underline underline-offset-4">
               disclaimer
             </Link>
             .
+            </p>
           </div>
         </div>
 
         <aside className="lg:col-span-1">
-          <div className="sticky top-24 rounded-xl border border-ink-700 bg-ink-850 p-6 shadow-card">
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-mist-500">
+          <div className="glass sticky top-24 rounded-3xl p-6">
+            <p className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.22em] text-mist-500">
               Tool facts
+              <span className="inline-flex items-center gap-1 rounded-full border border-amber2-500/30 bg-amber2-500/10 px-2 py-0.5 font-semibold normal-case tracking-normal text-amber2-400">
+                <StarIcon className="h-3 w-3" />
+                {formatStars(tool.stars)}
+              </span>
             </p>
             <dl className="mt-4 space-y-3">
               {facts.map(([label, value]) => (
@@ -149,7 +166,9 @@ export default async function ToolDetailPage({
               rel="noopener noreferrer"
               className="btn-primary mt-6 w-full"
             >
-              View on GitHub ↗
+              <GithubIcon className="h-4 w-4" />
+              View on GitHub
+              <ArrowUpRightIcon className="h-4 w-4" />
             </a>
             <div className="mt-3">
               <BookmarkButton slug={tool.slug} toolName={tool.name} variant="detail" />
@@ -163,7 +182,8 @@ export default async function ToolDetailPage({
 
       {related.length > 0 && (
         <section className="mt-16">
-          <h2 className="text-2xl font-bold tracking-tight">
+          <p className="eyebrow">03 / nearby territory</p>
+          <h2 className="heading mt-2 text-3xl">
             Related tools
             {category && (
               <span className="ml-3 font-mono text-sm font-normal text-mist-500">
@@ -171,9 +191,11 @@ export default async function ToolDetailPage({
               </span>
             )}
           </h2>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {related.map((t) => (
-              <ToolCard key={t.slug} tool={t} categoryName={category?.name} />
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {related.map((t, i) => (
+              <Reveal key={t.slug} delay={i * 80} className="h-full">
+                <ToolCard tool={t} categoryName={category?.name} />
+              </Reveal>
             ))}
           </div>
         </section>

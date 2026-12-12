@@ -13,10 +13,10 @@ export default async function BookmarksPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-      <p className="font-mono text-xs uppercase tracking-[0.3em] text-phosphor-400">
+      <p className="eyebrow animate-rise">
         $ cat ~/.hackatlas/bookmarks
       </p>
-      <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
+      <h1 className="heading animate-rise mt-2 text-4xl sm:text-5xl" style={{ animationDelay: "60ms" }}>
         My bookmarks
       </h1>
       <div className="mt-10">

@@ -32,23 +32,23 @@ const SECTIONS: [string, string][] = [
 export default function DisclaimerPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-      <p className="font-mono text-xs uppercase tracking-[0.3em] text-amber2-400">
-        ⚠ read before you run anything
+      <p className="eyebrow animate-rise !text-amber2-400">
+        read before you run anything
       </p>
-      <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
+      <h1 className="heading animate-rise mt-2 text-4xl sm:text-5xl" style={{ animationDelay: "60ms" }}>
         Disclaimer
       </h1>
       <div className="mt-10 space-y-8">
         {SECTIONS.map(([title, body]) => (
           <section key={title}>
-            <h2 className="font-mono text-sm font-bold uppercase tracking-[0.2em] text-phosphor-400">
+            <h2 className="eyebrow">
               {title}
             </h2>
             <p className="mt-2.5 leading-relaxed text-mist-300">{body}</p>
           </section>
         ))}
       </div>
-      <div className="mt-12 rounded-xl border border-phosphor-500/30 bg-ink-850 px-5 py-4 font-mono text-sm leading-relaxed text-mist-300">
+      <div className="glass mt-12 rounded-2xl border-phosphor-500/30 px-5 py-4 font-mono text-sm leading-relaxed text-mist-300">
         <span className="text-phosphor-300">$</span> the line is
         authorization. stay on the right side of it, and happy hacking.
       </div>

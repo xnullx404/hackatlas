@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CheckIcon, CopyIcon } from "@/components/icons";
 
 export default function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
@@ -19,10 +20,22 @@ export default function CopyButton({ text }: { text: string }) {
     <button
       type="button"
       onClick={copy}
-      className="shrink-0 rounded-md border border-ink-600 bg-ink-800 px-2.5 py-1 font-mono text-[11px] text-mist-300 transition hover:border-phosphor-500/50 hover:text-phosphor-300"
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-[11px] transition duration-200 ${
+        copied
+          ? "border-phosphor-500/60 bg-phosphor-500/15 text-phosphor-300"
+          : "border-ink-600 bg-ink-800/80 text-mist-300 hover:border-phosphor-500/50 hover:text-phosphor-300"
+      }`}
       aria-label="Copy command"
     >
-      {copied ? "copied ✓" : "copy"}
+      {copied ? (
+        <>
+          <CheckIcon className="h-3.5 w-3.5 animate-pop" /> copied
+        </>
+      ) : (
+        <>
+          <CopyIcon className="h-3.5 w-3.5" /> copy
+        </>
+      )}
     </button>
   );
 }

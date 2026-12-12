@@ -11,11 +11,16 @@ html {
 }
 
 body {
-  @apply bg-ink-950 text-mist-100 font-sans antialiased;
+  @apply bg-ink-950 font-sans text-mist-100 antialiased;
+  background-image:
+    radial-gradient(1100px 520px at 85% -10%, rgba(23, 224, 110, 0.09), transparent 60%),
+    radial-gradient(900px 480px at -10% 30%, rgba(34, 184, 216, 0.06), transparent 60%),
+    radial-gradient(700px 420px at 50% 115%, rgba(245, 166, 35, 0.045), transparent 60%);
+  background-attachment: fixed;
 }
 
 ::selection {
-  background: rgba(61, 255, 143, 0.3);
+  background: rgba(61, 255, 143, 0.32);
   color: #eafff2;
 }
 
@@ -24,27 +29,153 @@ body {
   height: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: #070b0f;
+  background: #060b0f;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1b2d3d;
+  background: #21394f;
   border-radius: 6px;
+  border: 2px solid #060b0f;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #27405a;
+  background: #2f4d68;
+}
+
+:focus-visible {
+  outline: 2px solid rgba(61, 255, 143, 0.75);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 @layer components {
   .input {
-    @apply w-full rounded-lg border border-ink-600 bg-ink-850 px-3.5 py-2.5 text-sm text-mist-100 placeholder:text-mist-700 outline-none transition focus:border-phosphor-500/60 focus:ring-2 focus:ring-phosphor-500/20;
+    @apply w-full rounded-xl border border-ink-600/80 bg-ink-900/70 px-3.5 py-2.5 text-sm text-mist-100 shadow-[inset_0_1px_0_rgba(234,246,239,0.04)] backdrop-blur transition placeholder:text-mist-700 hover:border-ink-500 focus:border-phosphor-500/70 focus:outline-none focus:ring-2 focus:ring-phosphor-500/25;
   }
   .label {
     @apply mb-1.5 block font-mono text-[11px] uppercase tracking-[0.18em] text-mist-500;
   }
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-phosphor-500 px-5 py-2.5 font-mono text-sm font-semibold text-ink-950 transition hover:bg-phosphor-400 hover:shadow-glow disabled:cursor-not-allowed disabled:opacity-50;
+    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-b from-phosphor-400 to-phosphor-600 px-5 py-2.5 font-mono text-sm font-semibold text-ink-950 shadow-[0_10px_30px_-10px_rgba(23,224,110,0.65),inset_0_1px_0_rgba(255,255,255,0.35)] transition duration-200 hover:-translate-y-px hover:shadow-glow active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0;
   }
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-ink-600 bg-ink-850 px-5 py-2.5 font-mono text-sm text-mist-100 transition hover:border-phosphor-500/50 hover:text-phosphor-300 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-ink-600/80 bg-ink-850/70 px-5 py-2.5 font-mono text-sm text-mist-100 backdrop-blur transition duration-200 hover:-translate-y-px hover:border-phosphor-500/60 hover:text-phosphor-300 hover:shadow-glow-sm active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0;
+  }
+  .glass {
+    @apply border border-ink-700/80 bg-ink-850/60 shadow-card backdrop-blur-md;
+  }
+  .eyebrow {
+    @apply font-mono text-xs uppercase tracking-[0.32em] text-phosphor-400;
+  }
+  .heading {
+    @apply font-display font-bold tracking-tight text-mist-100;
+  }
+  /* Card with gradient sheen sweep on hover */
+  .card-sheen {
+    position: relative;
+    overflow: hidden;
+  }
+  .card-sheen::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      115deg,
+      transparent 30%,
+      rgba(125, 255, 176, 0.07) 48%,
+      rgba(139, 233, 253, 0.05) 54%,
+      transparent 72%
+    );
+    transform: translateX(-110%);
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .card-sheen:hover::before {
+    transform: translateX(110%);
+  }
+  .skeleton {
+    @apply animate-shimmer rounded-lg bg-[linear-gradient(100deg,rgba(22,41,58,0.7)_40%,rgba(47,77,104,0.55)_50%,rgba(22,41,58,0.7)_60%)] bg-[length:200%_100%];
+  }
+}
+
+@layer utilities {
+  .text-gradient {
+    @apply bg-gradient-to-r from-phosphor-300 via-phosphor-400 to-signal-300 bg-clip-text text-transparent;
+  }
+  /* Topographic contour rings, drawn with repeating radial gradients */
+  .bg-topo {
+    background-image: repeating-radial-gradient(
+      circle at 78% 18%,
+      transparent 0,
+      transparent 46px,
+      rgba(125, 255, 176, 0.05) 47px,
+      transparent 48px
+    );
+  }
+  .bg-topo-2 {
+    background-image:
+      repeating-radial-gradient(
+        circle at 12% 85%,
+        transparent 0,
+        transparent 54px,
+        rgba(139, 233, 253, 0.04) 55px,
+        transparent 56px
+      ),
+      repeating-radial-gradient(
+        circle at 88% 8%,
+        transparent 0,
+        transparent 38px,
+        rgba(125, 255, 176, 0.045) 39px,
+        transparent 40px
+      );
+  }
+  .noise::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .marquee-mask {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 8%,
+      black 92%,
+      transparent
+    );
+  }
+  /* Scroll reveal (driven by Reveal component adding .is-visible) */
+  .reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition:
+      opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+    will-change: opacity, transform;
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+  .card-sheen::before {
+    display: none;
   }
 }

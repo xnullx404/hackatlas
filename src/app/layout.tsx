@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import AuthProvider from "@/components/AuthProvider";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -9,6 +9,11 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-jetbrains",
+});
+const grotesk = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-grotesk",
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -50,8 +55,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrains.variable}`}>
-      <body className="flex min-h-screen flex-col">
+    <html lang="en" className={`${inter.variable} ${jetbrains.variable} ${grotesk.variable}`}>
+      <body className="relative flex min-h-screen flex-col overflow-x-clip">
+        {/* Ambient atlas backdrop: coordinate grid + topographic contours */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 -z-10 bg-grid-fine bg-grid-fine [mask-image:radial-gradient(ellipse_90%_70%_at_50%_0%,black,transparent)]"
+        />
+        <div
+          aria-hidden="true"
+          className="bg-topo-2 pointer-events-none fixed inset-0 -z-10 opacity-70"
+        />
         <AuthProvider>
           <Header />
           <main className="flex-1">{children}</main>
