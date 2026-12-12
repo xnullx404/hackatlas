@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-ink-950 text-mist-100 font-sans antialiased;
+}
+
+::selection {
+  background: rgba(61, 255, 143, 0.3);
+  color: #eafff2;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #070b0f;
+}
+::-webkit-scrollbar-thumb {
+  background: #1b2d3d;
+  border-radius: 6px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #27405a;
+}
+
+@layer components {
+  .input {
+    @apply w-full rounded-lg border border-ink-600 bg-ink-850 px-3.5 py-2.5 text-sm text-mist-100 placeholder:text-mist-700 outline-none transition focus:border-phosphor-500/60 focus:ring-2 focus:ring-phosphor-500/20;
+  }
+  .label {
+    @apply mb-1.5 block font-mono text-[11px] uppercase tracking-[0.18em] text-mist-500;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-phosphor-500 px-5 py-2.5 font-mono text-sm font-semibold text-ink-950 transition hover:bg-phosphor-400 hover:shadow-glow disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-ink-600 bg-ink-850 px-5 py-2.5 font-mono text-sm text-mist-100 transition hover:border-phosphor-500/50 hover:text-phosphor-300 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+}
