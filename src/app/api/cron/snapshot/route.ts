@@ -52,7 +52,11 @@ const DEDUPE_WINDOW_MS = 12 * 60 * 60 * 1000;
 
 function isAuthorized(request: Request): boolean {
   const secret = process.env.CRON_SECRET;
-  if (!secret) return true;
+  // Fail closed: without CRON_SECRET the endpoint stays locked.
+  // (Pentest finding 2026-12-13: open endpoint allowed unauthenticated
+  // snapshot writes.) Vercel Cron sends the Bearer header automatically
+  // once CRON_SECRET is set in the project env.
+  if (!secret) return false;
   const header = request.headers.get("authorization");
   return header === `Bearer ${secret}`;
 }
