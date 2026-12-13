@@ -4,16 +4,26 @@ import HeroSearch from "@/components/HeroSearch";
 import HeroTerminal from "@/components/HeroTerminal";
 import Reveal from "@/components/Reveal";
 import ToolCard from "@/components/ToolCard";
+import GraphPreview from "@/components/home/GraphPreview";
+import IntelligenceTeaser, {
+  type IntelligenceHighlight,
+} from "@/components/home/IntelligenceTeaser";
+import SectionHeading from "@/components/home/SectionHeading";
 import {
   ArrowRightIcon,
+  ArrowUpRightIcon,
+  BookIcon,
   CategoryIcon,
+  CompassIcon,
+  GithubIcon,
   StarIcon,
+  TerminalIcon,
   categoryAccent,
 } from "@/components/icons";
 import { getCategories, getTools } from "@/lib/data";
-import { formatStars } from "@/lib/types";
+import { formatStars, type Tool } from "@/lib/types";
 
-/* Bento spans for the 9 territories (lg, 6-col grid) */
+/* Bento spans for the category territories (lg, 6-col grid) */
 const BENTO = [
   "lg:col-span-3",
   "lg:col-span-3",
@@ -28,14 +38,146 @@ const BENTO = [
 
 export default async function HomePage() {
   const [tools, categories] = await Promise.all([getTools(), getCategories()]);
-  const featured = tools.filter((t) => t.featured).slice(0, 6);
-  const trending = [...tools].sort((a, b) => b.stars - a.stars).slice(0, 5);
-  const totalStars = tools.reduce((sum, t) => sum + t.stars, 0);
+
   const categoryName = (slug: string) =>
     categories.find((c) => c.slug === slug)?.name ?? slug;
   const countFor = (slug: string) =>
     tools.filter((t) => t.category === slug).length;
-  const marqueeTools = [...tools].sort((a, b) => b.stars - a.stars).slice(0, 18);
+  const starsFor = (slug: string) =>
+    tools
+      .filter((t) => t.category === slug)
+      .reduce((sum, t) => sum + t.stars, 0);
+
+  /* ── Real catalog numbers (no invented stats) ── */
+  const totalStars = tools.reduce((sum, t) => sum + t.stars, 0);
+  const languages = [
+    ...new Set(tools.map((t) => t.language).filter((l) => l && l !== "—")),
+  ];
+  const beginnerCount = tools.filter((t) => t.difficulty === "Beginner").length;
+  const byStars = [...tools].sort((a, b) => b.stars - a.stars);
+  const mostStarred = byStars[0];
+  const marqueeTools = byStars.slice(0, 18);
+  const topRepos = byStars.slice(0, 5);
+
+  /* Popular categories = most indexed tools first */
+  const popularCategories = [...categories].sort(
+    (a, b) => countFor(b.slug) - countFor(a.slug) || a.sort_order - b.sort_order,
+  );
+  const largestCategory = popularCategories[0];
+
+  const languageCounts = languages
+    .map((language) => ({
+      language,
+      count: tools.filter((t) => t.language === language).length,
+    }))
+    .sort((a, b) => b.count - a.count);
+  const topLanguage = languageCounts[0];
+
+  const highlights: IntelligenceHighlight[] = [
+    ...(mostStarred
+      ? [
+          {
+            label: "Most-starred project",
+            value: mostStarred.name,
+            detail: `${formatStars(mostStarred.stars)} GitHub stars · ${categoryName(mostStarred.category)}`,
+            href: `/tools/${mostStarred.slug}`,
+          },
+        ]
+      : []),
+    ...(largestCategory
+      ? [
+          {
+            label: "Largest territory",
+            value: largestCategory.name,
+            detail: `${countFor(largestCategory.slug)} tools · ${formatStars(starsFor(largestCategory.slug))} combined stars`,
+            href: `/categories/${largestCategory.slug}`,
+          },
+        ]
+      : []),
+    ...(topLanguage
+      ? [
+          {
+            label: "Dominant language",
+            value: topLanguage.language,
+            detail: `${topLanguage.count} of ${tools.length} indexed tools are written in ${topLanguage.language}`,
+            href: `/tools?language=${encodeURIComponent(topLanguage.language)}`,
+          },
+        ]
+      : []),
+    ...(tools.length > 0
+      ? [
+          {
+            label: "Beginner on-ramp",
+            value: `${beginnerCount} tools`,
+            detail: "Rated beginner-friendly in the catalog — start here, then level up",
+            href: "/tools?difficulty=Beginner",
+          },
+        ]
+      : []),
+  ];
+
+  /* Graph preview anchors: most-starred tool per category */
+  const graphNodes = categories
+    .map((category) => {
+      const anchor = byStars.find((t) => t.category === category.slug);
+      return anchor
+        ? { name: anchor.name, category: category.name }
+        : null;
+    })
+    .filter((n): n is { name: string; category: string } => n !== null);
+
+  /*
+   * "Recently added" only when the catalog actually carries timestamps.
+   * The seed catalog has none, so fall back to featured tools — one per
+   * category first, for spread — under an honest heading.
+   */
+  const dated = tools.filter((t) => t.created_at);
+  const hasRecency = dated.length >= 3;
+  let showcase: Tool[];
+  if (hasRecency) {
+    showcase = [...dated]
+      .sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""))
+      .slice(0, 6);
+  } else {
+    const featured = byStars.filter((t) => t.featured);
+    const seenCategories = new Set<string>();
+    const diverse = featured.filter((t) => {
+      if (seenCategories.has(t.category)) return false;
+      seenCategories.add(t.category);
+      return true;
+    });
+    showcase = [
+      ...diverse,
+      ...featured.filter((t) => !diverse.includes(t)),
+    ].slice(0, 6);
+  }
+
+  const stats = [
+    {
+      value: tools.length,
+      format: "plain" as const,
+      label: "tools indexed",
+      tone: "text-phosphor-300",
+    },
+    {
+      value: categories.length,
+      format: "plain" as const,
+      label: "categories mapped",
+      tone: "text-signal-300",
+    },
+    {
+      value: totalStars,
+      format: "stars" as const,
+      label: "combined GitHub stars",
+      tone: "text-amber2-400",
+    },
+    {
+      value: languages.length,
+      format: "plain" as const,
+      label: "languages represented",
+      tone: "text-mist-100",
+    },
+  ];
 
   return (
     <>
@@ -47,77 +189,60 @@ export default async function HomePage() {
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_22%_0%,rgba(23,224,110,0.16),transparent_65%),radial-gradient(ellipse_45%_50%_at_88%_30%,rgba(34,184,216,0.10),transparent_65%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_22%_0%,rgba(23,224,110,0.14),transparent_65%),radial-gradient(ellipse_45%_50%_at_88%_30%,rgba(34,184,216,0.09),transparent_65%)]"
         />
-        {/* corner coordinates */}
-        <span className="absolute left-4 top-4 hidden font-mono text-[10px] tracking-[0.22em] text-mist-700 lg:block">
+        <span
+          aria-hidden="true"
+          className="absolute left-4 top-4 hidden font-mono text-[10px] tracking-[0.22em] text-mist-500 lg:block"
+        >
           LAT 27.7172° N
         </span>
-        <span className="absolute bottom-4 right-4 hidden font-mono text-[10px] tracking-[0.22em] text-mist-700 lg:block">
+        <span
+          aria-hidden="true"
+          className="absolute bottom-4 right-4 hidden font-mono text-[10px] tracking-[0.22em] text-mist-500 lg:block"
+        >
           LON 85.3240° E
         </span>
 
-        <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-4 pb-20 pt-16 sm:px-6 lg:grid-cols-12 lg:pb-24 lg:pt-24">
+        <div className="relative mx-auto grid max-w-shell items-center gap-14 px-4 pb-16 pt-16 sm:px-6 lg:grid-cols-12 lg:pb-20 lg:pt-24">
           <div className="lg:col-span-7">
             <p className="animate-rise inline-flex items-center gap-2 rounded-full border border-phosphor-500/30 bg-phosphor-500/5 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.24em] text-phosphor-300 backdrop-blur">
-              <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-phosphor-400" />
-              $ ./hackatlas --map-the-arsenal
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rotate-45 bg-phosphor-400"
+              />
+              Open-source cybersecurity intelligence
             </p>
             <h1
-              className="animate-rise mt-6 font-display text-5xl font-bold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl"
+              className="animate-rise mt-6 font-display text-5xl font-bold leading-[1.04] tracking-tight sm:text-6xl lg:text-7xl"
               style={{ animationDelay: "80ms" }}
             >
-              Every open-source
+              Explore the Open-Source
               <br />
-              hacking tool,
-              <br />
-              <span className="text-gradient">mapped.</span>
+              Security <span className="text-gradient">Ecosystem.</span>
             </h1>
             <p
               className="animate-rise mt-6 max-w-xl text-base leading-relaxed text-mist-300 sm:text-lg"
               style={{ animationDelay: "160ms" }}
             >
-              HackAtlas curates the best ethical hacking tools from GitHub —
-              organized by category and difficulty, with install commands and
-              real usage examples. Built for students, bug hunters, and
-              defenders.
+              Discover cybersecurity tools, track project health, explore
+              connected technologies and learn through interactive missions.
             </p>
-            <div className="animate-rise mt-9" style={{ animationDelay: "240ms" }}>
+            <div
+              className="animate-rise mt-8 flex flex-wrap gap-3"
+              style={{ animationDelay: "240ms" }}
+            >
+              <Link href="/intelligence" className="btn-primary px-6 py-3">
+                Explore Intelligence
+                <ArrowRightIcon className="h-4 w-4" />
+              </Link>
+              <Link href="/tools" className="btn-ghost px-6 py-3">
+                Browse Tools
+              </Link>
+            </div>
+            <div className="animate-rise mt-8" style={{ animationDelay: "320ms" }}>
               <HeroSearch />
             </div>
-            <dl
-              className="animate-rise mt-12 grid max-w-lg grid-cols-3 divide-x divide-ink-700/70 rounded-2xl border border-ink-700/80 bg-ink-900/60 backdrop-blur"
-              style={{ animationDelay: "320ms" }}
-            >
-              <div className="px-4 py-4 text-center sm:text-left">
-                <dt className="sr-only">tools indexed</dt>
-                <dd className="font-display text-3xl font-bold text-phosphor-300">
-                  <CountUp value={tools.length} />
-                </dd>
-                <dd className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.18em] text-mist-500">
-                  tools indexed
-                </dd>
-              </div>
-              <div className="px-4 py-4 text-center sm:text-left">
-                <dt className="sr-only">categories</dt>
-                <dd className="font-display text-3xl font-bold text-signal-300">
-                  <CountUp value={categories.length} />
-                </dd>
-                <dd className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.18em] text-mist-500">
-                  territories
-                </dd>
-              </div>
-              <div className="px-4 py-4 text-center sm:text-left">
-                <dt className="sr-only">combined stars</dt>
-                <dd className="flex items-center justify-center gap-1.5 font-display text-3xl font-bold text-amber2-400 sm:justify-start">
-                  <StarIcon className="h-5 w-5" />
-                  <CountUp value={totalStars} format="stars" />
-                </dd>
-                <dd className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.18em] text-mist-500">
-                  combined stars
-                </dd>
-              </div>
-            </dl>
           </div>
 
           <div
@@ -131,63 +256,183 @@ export default async function HomePage() {
         </div>
 
         {/* Tool marquee */}
-        <div className="relative border-t border-ink-700/60 bg-ink-950/60 py-3.5 backdrop-blur">
-          <div className="marquee-mask overflow-hidden">
-            <div className="flex w-max animate-marquee items-center gap-10 pr-10 hover:[animation-play-state:paused]">
-              {[...marqueeTools, ...marqueeTools].map((tool, i) => (
-                <Link
-                  key={`${tool.slug}-${i}`}
-                  href={`/tools/${tool.slug}`}
-                  className="flex shrink-0 items-center gap-2 font-mono text-[13px] text-mist-500 transition hover:text-phosphor-300"
-                  aria-hidden={i >= marqueeTools.length}
-                  tabIndex={i >= marqueeTools.length ? -1 : undefined}
-                >
-                  <span className="h-1 w-1 rotate-45 bg-phosphor-500/70" />
-                  {tool.name}
-                  <span className="inline-flex items-center gap-1 text-amber2-400/90">
-                    <StarIcon className="h-3 w-3" />
-                    {formatStars(tool.stars)}
-                  </span>
-                </Link>
-              ))}
+        {marqueeTools.length > 0 && (
+          <div className="relative border-t border-ink-700/60 bg-ink-950/60 py-3.5 backdrop-blur">
+            <div className="marquee-mask overflow-hidden">
+              <div className="flex w-max animate-marquee items-center gap-10 pr-10 hover:[animation-play-state:paused]">
+                {[...marqueeTools, ...marqueeTools].map((tool, i) => (
+                  <Link
+                    key={`${tool.slug}-${i}`}
+                    href={`/tools/${tool.slug}`}
+                    className="flex shrink-0 items-center gap-2 font-mono text-[13px] text-mist-400 transition hover:text-phosphor-300"
+                    aria-hidden={i >= marqueeTools.length}
+                    tabIndex={i >= marqueeTools.length ? -1 : undefined}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="h-1 w-1 rotate-45 bg-phosphor-500/70"
+                    />
+                    {tool.name}
+                    <span className="inline-flex items-center gap-1 text-amber2-400/90">
+                      <StarIcon className="h-3 w-3" />
+                      {formatStars(tool.stars)}
+                    </span>
+                  </Link>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </section>
 
-      {/* ── Mission Planner (flagship) ───────────────────────── */}
-      <section className="relative mx-auto max-w-7xl px-4 pt-20 sm:px-6">
+      {/* ── 01 · Ecosystem stats ─────────────────────────────── */}
+      <section
+        aria-label="Ecosystem statistics"
+        className="section-shell pt-14"
+      >
         <Reveal>
-          <div className="glass card-sheen relative overflow-hidden rounded-3xl p-7 sm:p-10">
-            <div
-              aria-hidden="true"
-              className="bg-topo pointer-events-none absolute inset-0 opacity-60"
-            />
-            <div className="relative grid items-center gap-8 lg:grid-cols-[1.2fr_1fr]">
-              <div>
-                <p className="eyebrow">$ ./hackatlas --plan-mission</p>
-                <h2 className="heading mt-2 text-3xl sm:text-5xl">
+          <p className="eyebrow">01 / the ecosystem, by the numbers</p>
+          <dl className="mt-5 grid grid-cols-2 divide-ink-700/70 rounded-2xl border border-ink-700/80 bg-ink-900/60 backdrop-blur max-lg:gap-px lg:grid-cols-4 lg:divide-x">
+            {stats.map((stat) => (
+              <div key={stat.label} className="px-5 py-6 sm:px-7">
+                <dd
+                  className={`flex items-center gap-1.5 font-display text-4xl font-bold tracking-tight ${stat.tone}`}
+                >
+                  {stat.format === "stars" && <StarIcon className="h-6 w-6" />}
+                  <CountUp value={stat.value} format={stat.format} />
+                </dd>
+                <dt className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-mist-500">
+                  {stat.label}
+                </dt>
+              </div>
+            ))}
+          </dl>
+          <p className="provenance mt-3">
+            {"// counted from the indexed catalog at render time."}
+          </p>
+        </Reveal>
+      </section>
+
+      {/* ── 02 · Featured intelligence ───────────────────────── */}
+      <section className="section-shell pt-16 sm:pt-20">
+        <Reveal>
+          <IntelligenceTeaser highlights={highlights} />
+        </Reveal>
+      </section>
+
+      {/* ── 03 · Most-starred repositories ───────────────────── */}
+      <section className="section-shell pt-16 sm:pt-20">
+        <Reveal>
+          <SectionHeading
+            index="03"
+            eyebrow="repository rankings"
+            title={
+              <>
+                Most-starred <span className="text-gradient">repositories</span>
+              </>
+            }
+            description="The projects carrying the most community weight in the catalog, ranked by GitHub stars."
+            link={{ href: "/tools", label: `view all ${tools.length} tools` }}
+          />
+        </Reveal>
+        <Reveal delay={100}>
+          {topRepos.length > 0 ? (
+            <ol className="glass mt-8 divide-y divide-ink-700/60 overflow-hidden rounded-2xl">
+              {topRepos.map((tool, i) => (
+                <li key={tool.slug} className="flex items-stretch">
+                  <Link
+                    href={`/tools/${tool.slug}`}
+                    className="group flex min-w-0 flex-1 items-center gap-4 px-5 py-4 transition duration-200 hover:bg-ink-800/70"
+                  >
+                    <span className="font-display text-xl font-bold text-mist-500 transition group-hover:text-phosphor-400">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-display text-base font-bold tracking-tight transition group-hover:text-phosphor-300">
+                        {tool.name}
+                      </span>
+                      <span className="block truncate text-[13px] text-mist-400">
+                        {tool.tagline}
+                      </span>
+                    </span>
+                    <span className="hidden shrink-0 gap-2 md:flex">
+                      <span className="chip">{categoryName(tool.category)}</span>
+                      {tool.language !== "—" && (
+                        <span className="chip">{tool.language}</span>
+                      )}
+                      <span className="chip hidden lg:inline-flex">
+                        {tool.license}
+                      </span>
+                    </span>
+                    <span className="inline-flex shrink-0 items-center gap-1 font-mono text-sm font-semibold text-amber2-400">
+                      <StarIcon className="h-3.5 w-3.5" />
+                      {formatStars(tool.stars)}
+                    </span>
+                  </Link>
+                  <a
+                    href={tool.github_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${tool.name} on GitHub (opens in a new tab)`}
+                    className="flex shrink-0 items-center border-l border-ink-700/60 px-4 text-mist-400 transition hover:bg-ink-800/70 hover:text-phosphor-300"
+                  >
+                    <GithubIcon className="h-4 w-4" />
+                  </a>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <div className="empty-state mt-8">
+              <p>No repositories indexed yet.</p>
+            </div>
+          )}
+          <p className="provenance mt-3">
+            {"// star counts from the current catalog snapshot — open a tool"}
+            {" for its live GitHub page."}
+          </p>
+        </Reveal>
+      </section>
+
+      {/* ── 04 · Missions ────────────────────────────────────── */}
+      <section className="section-shell pt-16 sm:pt-20">
+        <Reveal>
+          <SectionHeading
+            index="04"
+            eyebrow="missions"
+            title={
+              <>
+                Don&apos;t just collect tools.{" "}
+                <span className="text-gradient">Run missions.</span>
+              </>
+            }
+            description="Chain the atlas into an ordered plan for a real goal — or learn the tools step by step before you run them."
+          />
+        </Reveal>
+        <div className="mt-8 grid gap-4 lg:grid-cols-2">
+          <Reveal className="h-full">
+            <div className="panel card-sheen relative flex h-full flex-col overflow-hidden p-7 sm:p-8">
+              <div
+                aria-hidden="true"
+                className="bg-topo pointer-events-none absolute inset-0 opacity-50"
+              />
+              <div className="relative">
+                <p className="eyebrow flex items-center gap-2">
+                  <TerminalIcon className="h-4 w-4" />
+                  mission planner
+                </p>
+                <h3 className="heading mt-2 text-2xl sm:text-3xl">
                   Tools are on GitHub.
                   <br />
                   The <span className="text-gradient">flow</span> isn&apos;t.
-                </h2>
-                <p className="mt-4 max-w-xl text-mist-300">
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-mist-300">
                   Pick a goal — bug bounty recon, web app audit, OSINT,
-                  network assessment, password audit — and the Mission
-                  Planner chains the atlas into an ordered plan: exact
-                  commands for your target, why each step exists, what
-                  output to expect. Export it as a script.
+                  network assessment, password audit — and the planner chains
+                  tools into an ordered plan: exact commands for your target,
+                  why each step exists, what output to expect.
                 </p>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <Link href="/missions" className="btn-primary">
-                    Plan my mission →
-                  </Link>
-                  <Link href="/compare" className="btn-ghost">
-                    Tool verdicts
-                  </Link>
-                </div>
               </div>
-              <div className="rounded-2xl border border-ink-600 bg-ink-950/80 p-5 font-mono text-xs leading-6 text-mist-300 shadow-terminal sm:text-[13px]">
+              <div className="relative mt-6 rounded-2xl border border-ink-600 bg-ink-950/80 p-5 font-mono text-xs leading-6 text-mist-300 shadow-terminal sm:text-[13px]">
                 <p className="text-mist-500"># bug-bounty-recon · example.com</p>
                 <p>
                   <span className="text-phosphor-300">1</span> subfinder -d
@@ -209,176 +454,237 @@ export default async function HomePage() {
                   → prioritised hosts + candidate vulns
                 </p>
               </div>
-            </div>
-          </div>
-        </Reveal>
-      </section>
-
-      {/* ── Categories (bento) ───────────────────────────────── */}
-      <section className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6">
-        <Reveal>
-          <div className="flex items-end justify-between gap-4">
-            <div>
-              <p className="eyebrow">01 / territories</p>
-              <h2 className="heading mt-2 text-3xl sm:text-4xl">
-                Browse by category
-              </h2>
-            </div>
-            <Link
-              href="/categories"
-              className="group hidden shrink-0 items-center gap-1.5 font-mono text-sm text-mist-300 transition hover:text-phosphor-300 sm:inline-flex"
-            >
-              all categories
-              <ArrowRightIcon className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-            </Link>
-          </div>
-        </Reveal>
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
-          {categories.map((category, i) => {
-            const accent = categoryAccent(category.slug);
-            const wide = i === categories.length - 1;
-            return (
-              <Reveal
-                key={category.slug}
-                delay={(i % 3) * 90}
-                className={BENTO[i] ?? "lg:col-span-2"}
-              >
-                <Link
-                  href={`/categories/${category.slug}`}
-                  className={`card-sheen group relative flex h-full flex-col rounded-2xl border border-ink-700/80 bg-gradient-to-b from-ink-850/90 to-ink-900/90 p-6 shadow-card backdrop-blur transition duration-300 hover:-translate-y-1 hover:shadow-lift ${accent.ring} ${
-                    wide ? "sm:flex-row sm:items-center sm:gap-6" : ""
-                  }`}
-                >
-                  <div className="relative flex items-center justify-between">
-                    <span
-                      className={`flex h-12 w-12 items-center justify-center rounded-xl border shadow-[inset_0_1px_0_rgba(234,246,239,0.07)] transition duration-300 group-hover:scale-110 ${accent.tile} ${accent.text}`}
-                    >
-                      <CategoryIcon slug={category.slug} className="h-6 w-6" />
-                    </span>
-                    <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-mist-500">
-                      {String(i + 1).padStart(2, "0")} · {countFor(category.slug)}{" "}
-                      tools
-                    </span>
-                  </div>
-                  <div className="relative">
-                    <h3 className="mt-5 font-display text-xl font-bold tracking-tight transition group-hover:text-phosphor-300">
-                      {category.name}
-                    </h3>
-                    <p
-                      className={`mt-1.5 text-sm leading-relaxed text-mist-500 ${
-                        wide ? "max-w-2xl" : "line-clamp-2"
-                      }`}
-                    >
-                      {category.description}
-                    </p>
-                    <span className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-mist-500 transition group-hover:text-phosphor-300">
-                      enter territory
-                      <ArrowRightIcon className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
-                    </span>
-                  </div>
+              <div className="relative mt-6">
+                <Link href="/missions" className="btn-primary">
+                  Plan my mission
+                  <ArrowRightIcon className="h-4 w-4" />
                 </Link>
-              </Reveal>
-            );
-          })}
+              </div>
+            </div>
+          </Reveal>
+
+          <Reveal delay={120} className="h-full">
+            <div className="panel card-sheen relative flex h-full flex-col overflow-hidden p-7 sm:p-8">
+              <div
+                aria-hidden="true"
+                className="bg-topo-2 pointer-events-none absolute inset-0 opacity-50"
+              />
+              <div className="relative">
+                <p className="eyebrow flex items-center gap-2">
+                  <BookIcon className="h-4 w-4" />
+                  learn missions
+                </p>
+                <h3 className="heading mt-2 text-2xl sm:text-3xl">
+                  Learn the tool
+                  <br />
+                  before you <span className="text-gradient">run it</span>.
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-mist-300">
+                  Guided, hands-on missions that walk you through what a tool
+                  does, how its commands fit together, and how to read its
+                  output — in your own lab, at your own pace.
+                </p>
+              </div>
+              <ol className="relative mt-6 space-y-3">
+                {[
+                  ["Understand", "what the tool is for and where it sits in a workflow"],
+                  ["Configure", "the flags that matter, without the man-page wall"],
+                  ["Run & read", "execute in a lab and interpret what comes back"],
+                ].map(([step, detail], i) => (
+                  <li
+                    key={step}
+                    className="flex items-start gap-4 rounded-xl border border-ink-700/80 bg-ink-950/60 px-4 py-3"
+                  >
+                    <span className="font-display text-lg font-bold text-signal-300">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="text-sm text-mist-300">
+                      <strong className="font-display font-bold text-mist-100">
+                        {step}
+                      </strong>{" "}
+                      — {detail}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+              <div className="relative mt-6 flex flex-wrap items-center gap-4">
+                <Link href="/missions/learn" className="btn-primary">
+                  Start learning
+                  <ArrowRightIcon className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/academy"
+                  className="group inline-flex items-center gap-1.5 font-mono text-sm text-mist-300 transition hover:text-phosphor-300"
+                >
+                  browse the Academy
+                  <ArrowRightIcon className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                </Link>
+              </div>
+            </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* ── Featured ─────────────────────────────────────────── */}
-      <section className="relative border-y border-ink-700/60 bg-ink-900/50">
+      {/* ── 05 · Tool graph preview ──────────────────────────── */}
+      <section className="section-shell pt-16 sm:pt-20">
+        <Reveal>
+          <GraphPreview nodes={graphNodes} />
+        </Reveal>
+      </section>
+
+      {/* ── 06 · Popular categories ──────────────────────────── */}
+      <section className="section-shell pt-16 sm:pt-20">
+        <Reveal>
+          <SectionHeading
+            index="06"
+            eyebrow="territories"
+            title={
+              <>
+                Popular <span className="text-gradient">categories</span>
+              </>
+            }
+            description="The atlas, divided into territories — ranked by how many tools are indexed in each."
+            link={{ href: "/categories", label: "all categories" }}
+          />
+        </Reveal>
+        {popularCategories.length > 0 ? (
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+            {popularCategories.map((category, i) => {
+              const accent = categoryAccent(category.slug);
+              const wide = i === popularCategories.length - 1;
+              return (
+                <Reveal
+                  key={category.slug}
+                  delay={(i % 3) * 90}
+                  className={BENTO[i] ?? "lg:col-span-2"}
+                >
+                  <Link
+                    href={`/categories/${category.slug}`}
+                    className={`card-sheen group relative flex h-full flex-col rounded-2xl border border-ink-700/80 bg-gradient-to-b from-ink-850/90 to-ink-900/90 p-6 shadow-card backdrop-blur transition duration-300 hover:-translate-y-1 hover:shadow-lift ${accent.ring} ${
+                      wide ? "sm:flex-row sm:items-center sm:gap-6" : ""
+                    }`}
+                  >
+                    <div className="relative flex items-center justify-between">
+                      <span
+                        className={`flex h-12 w-12 items-center justify-center rounded-xl border shadow-inset transition duration-300 group-hover:scale-110 ${accent.tile} ${accent.text}`}
+                      >
+                        <CategoryIcon slug={category.slug} className="h-6 w-6" />
+                      </span>
+                      <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-mist-500">
+                        {String(i + 1).padStart(2, "0")} ·{" "}
+                        {countFor(category.slug)} tools ·{" "}
+                        {formatStars(starsFor(category.slug))}★
+                      </span>
+                    </div>
+                    <div className="relative">
+                      <h3 className="mt-5 font-display text-xl font-bold tracking-tight transition group-hover:text-phosphor-300">
+                        {category.name}
+                      </h3>
+                      <p
+                        className={`mt-1.5 text-sm leading-relaxed text-mist-400 ${
+                          wide ? "max-w-2xl" : "line-clamp-2"
+                        }`}
+                      >
+                        {category.description}
+                      </p>
+                      <span className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-mist-400 transition group-hover:text-phosphor-300">
+                        enter territory
+                        <ArrowRightIcon className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+                      </span>
+                    </div>
+                  </Link>
+                </Reveal>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="empty-state mt-10">
+            <CompassIcon className="h-8 w-8 text-mist-500" />
+            <p>No categories charted yet.</p>
+          </div>
+        )}
+      </section>
+
+      {/* ── 07 · Recently added / featured ───────────────────── */}
+      <section className="relative mt-16 border-y border-ink-700/60 bg-ink-900/50 sm:mt-20">
         <div
           aria-hidden="true"
           className="bg-topo-2 pointer-events-none absolute inset-0 opacity-50"
         />
-        <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6">
+        <div className="section-shell py-16 sm:py-20">
           <Reveal>
-            <p className="eyebrow">02 / editor&apos;s picks</p>
-            <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
-              <h2 className="heading text-3xl sm:text-4xl">Featured tools</h2>
+            <SectionHeading
+              index="07"
+              eyebrow={hasRecency ? "new to the atlas" : "editor's picks"}
+              title={
+                hasRecency ? (
+                  <>
+                    Recently added{" "}
+                    <span className="text-gradient">tools</span>
+                  </>
+                ) : (
+                  <>
+                    Featured across the{" "}
+                    <span className="text-gradient">atlas</span>
+                  </>
+                )
+              }
+              description={
+                hasRecency
+                  ? "The latest tools to join the catalog."
+                  : "Hand-picked standouts, spread across categories — a good first route through the ecosystem."
+              }
+              link={{ href: "/tools", label: `view all ${tools.length} tools` }}
+            />
+          </Reveal>
+          {showcase.length > 0 ? (
+            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {showcase.map((tool, i) => (
+                <Reveal key={tool.slug} delay={(i % 3) * 90} className="h-full">
+                  <ToolCard
+                    tool={tool}
+                    categoryName={categoryName(tool.category)}
+                  />
+                </Reveal>
+              ))}
+            </div>
+          ) : (
+            <div className="empty-state mt-10">
+              <p>No featured tools yet — the catalog is still being curated.</p>
               <Link
-                href="/tools"
-                className="group inline-flex items-center gap-1.5 font-mono text-sm text-mist-300 transition hover:text-phosphor-300"
+                href="/submit"
+                className="font-mono text-sm text-phosphor-300 hover:underline"
               >
-                view all {tools.length} tools
-                <ArrowRightIcon className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                Submit the first one →
               </Link>
             </div>
-          </Reveal>
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {featured.map((tool, i) => (
-              <Reveal key={tool.slug} delay={(i % 3) * 90} className="h-full">
-                <ToolCard tool={tool} categoryName={categoryName(tool.category)} />
-              </Reveal>
-            ))}
-          </div>
+          )}
         </div>
       </section>
 
-      {/* ── Trending + CTA ───────────────────────────────────── */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
-        <div className="grid gap-10 lg:grid-cols-5">
-          <div className="lg:col-span-3">
-            <Reveal>
-              <p className="eyebrow">03 / most starred</p>
-              <h2 className="heading mt-2 text-3xl sm:text-4xl">
-                Trending on GitHub
-              </h2>
-            </Reveal>
-            <Reveal delay={100}>
-              <ol className="glass mt-8 divide-y divide-ink-700/60 overflow-hidden rounded-2xl">
-                {trending.map((tool, i) => (
-                  <li key={tool.slug}>
-                    <Link
-                      href={`/tools/${tool.slug}`}
-                      className="group flex items-center gap-4 px-5 py-4 transition duration-200 hover:bg-ink-800/70"
-                    >
-                      <span className="font-display text-xl font-bold text-mist-700 transition group-hover:text-phosphor-400">
-                        {String(i + 1).padStart(2, "0")}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate font-display text-base font-bold tracking-tight transition group-hover:text-phosphor-300">
-                          {tool.name}
-                        </span>
-                        <span className="block truncate text-[13px] text-mist-500">
-                          {tool.tagline}
-                        </span>
-                      </span>
-                      <span className="hidden shrink-0 font-mono text-[11px] uppercase tracking-[0.14em] text-mist-700 sm:block">
-                        {categoryName(tool.category)}
-                      </span>
-                      <span className="inline-flex shrink-0 items-center gap-1 font-mono text-sm font-semibold text-amber2-400">
-                        <StarIcon className="h-3.5 w-3.5" />
-                        {formatStars(tool.stars)}
-                      </span>
-                      <ArrowRightIcon className="h-4 w-4 shrink-0 -translate-x-1 text-phosphor-400 opacity-0 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100" />
-                    </Link>
-                  </li>
-                ))}
-              </ol>
-            </Reveal>
-          </div>
-          <div className="lg:col-span-2">
-            <Reveal delay={160} className="h-full">
-              <div className="card-sheen noise relative h-full overflow-hidden rounded-2xl border border-phosphor-500/30 bg-gradient-to-b from-ink-850/90 to-ink-900/90 p-7 shadow-card backdrop-blur">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-phosphor-500/15 blur-3xl"
-                />
-                <p className="eyebrow relative">contribute</p>
-                <h2 className="heading relative mt-2 text-2xl">
-                  Know a tool that belongs on the map?
-                </h2>
-                <p className="relative mt-3 text-sm leading-relaxed text-mist-300">
-                  Submit any open-source security tool from GitHub. Every
-                  submission is reviewed before it joins the atlas.
-                </p>
-                <Link href="/submit" className="btn-primary relative mt-6 w-full">
-                  Submit a tool
-                  <ArrowRightIcon className="h-4 w-4" />
-                </Link>
-                <p className="relative mt-5 font-mono text-xs leading-relaxed text-mist-700">
-                  {"// educational & authorized testing only."}
+      {/* ── 08 · Community submissions ───────────────────────── */}
+      <section className="section-shell py-16 sm:py-20">
+        <Reveal>
+          <div className="card-sheen noise relative overflow-hidden rounded-3xl border border-phosphor-500/30 bg-gradient-to-b from-ink-850/90 to-ink-900/90 p-7 shadow-card backdrop-blur sm:p-10">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-phosphor-500/15 blur-3xl"
+            />
+            <div className="relative grid items-center gap-8 lg:grid-cols-[1.3fr_1fr]">
+              <div>
+                <p className="eyebrow">08 / contribute</p>
+                <h2 className="heading mt-2 text-3xl sm:text-4xl">
+                  Know a tool that belongs
                   <br />
-                  {"// see the "}
+                  on the <span className="text-gradient">map?</span>
+                </h2>
+                <p className="mt-4 max-w-xl text-mist-300">
+                  The atlas grows with the community. Submit any open-source
+                  security tool from GitHub — every submission is reviewed
+                  before it joins the catalog, the graph, and the missions.
+                </p>
+                <p className="provenance mt-5">
+                  {"// educational & authorized testing only — see the "}
                   <Link
                     href="/disclaimer"
                     className="text-amber2-400 underline-offset-4 hover:underline"
@@ -388,9 +694,19 @@ export default async function HomePage() {
                   .
                 </p>
               </div>
-            </Reveal>
+              <div className="relative flex flex-col gap-3">
+                <Link href="/submit" className="btn-primary w-full px-6 py-3.5">
+                  Submit a tool
+                  <ArrowRightIcon className="h-4 w-4" />
+                </Link>
+                <Link href="/about" className="btn-ghost w-full px-6 py-3.5">
+                  About HackAtlas
+                  <ArrowUpRightIcon className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
           </div>
-        </div>
+        </Reveal>
       </section>
     </>
   );

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { COMPARISONS } from "@/lib/comparisons";
 import { getCategories, getTools } from "@/lib/data";
+import { LEARNING_MISSIONS } from "@/lib/learning-missions";
 
 const BASE = "https://hackatlas.me";
 
@@ -10,7 +11,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     { url: BASE, lastModified: now, changeFrequency: "daily", priority: 1 },
+    { url: `${BASE}/intelligence`, lastModified: now, changeFrequency: "daily", priority: 1 },
+    { url: `${BASE}/tool-graph`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${BASE}/missions`, lastModified: now, changeFrequency: "weekly", priority: 1 },
+    { url: `${BASE}/missions/learn`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    ...LEARNING_MISSIONS.map((m) => ({
+      url: `${BASE}/missions/learn/${m.slug}`,
+      lastModified: now,
+      changeFrequency: "monthly" as const,
+      priority: 0.85,
+    })),
+    { url: `${BASE}/academy`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${BASE}/compare`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     ...COMPARISONS.map((c) => ({
       url: `${BASE}/compare/${c.slug}`,

@@ -19,32 +19,33 @@ const grotesk = Space_Grotesk({
 export const metadata: Metadata = {
   metadataBase: new URL("https://hackatlas.me"),
   title: {
-    default: "HackAtlas — Open-Source Ethical Hacking Tools Directory",
+    default: "HackAtlas — The Open-Source Cybersecurity Intelligence Platform",
     template: "%s · HackAtlas",
   },
   description:
-    "HackAtlas maps the best open-source ethical hacking tools from GitHub — recon, web testing, network, password auditing, forensics, and blue-team defense — with install commands and usage examples.",
+    "Discover the tools. Understand the ecosystem. Master the knowledge. HackAtlas maps open-source cybersecurity tools from GitHub — track project health, explore connected technologies, and learn through interactive missions.",
   keywords: [
     "ethical hacking tools",
     "open source security tools",
     "penetration testing",
     "OSINT",
     "bug bounty tools",
+    "cybersecurity intelligence",
     "cybersecurity",
   ],
   openGraph: {
     type: "website",
     siteName: "HackAtlas",
-    title: "HackAtlas — Open-Source Ethical Hacking Tools Directory",
+    title: "HackAtlas — The Open-Source Cybersecurity Intelligence Platform",
     description:
-      "A curated atlas of open-source ethical hacking tools from GitHub, mapped by category and difficulty.",
+      "Discover the tools. Understand the ecosystem. Master the knowledge.",
     url: "https://hackatlas.me",
   },
   twitter: {
     card: "summary_large_image",
-    title: "HackAtlas — Open-Source Ethical Hacking Tools Directory",
+    title: "HackAtlas — The Open-Source Cybersecurity Intelligence Platform",
     description:
-      "A curated atlas of open-source ethical hacking tools from GitHub, mapped by category and difficulty.",
+      "Discover the tools. Understand the ecosystem. Master the knowledge.",
   },
   robots: { index: true, follow: true },
 };

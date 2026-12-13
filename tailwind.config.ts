@@ -10,9 +10,11 @@ const config: Config = {
           900: "#060b0f",
           850: "#0a1219",
           800: "#0e1a24",
+          750: "#122231",
           700: "#16293a",
           600: "#21394f",
           500: "#2f4d68",
+          400: "#40627f",
         },
         phosphor: {
           200: "#a7ffc4",
@@ -28,14 +30,19 @@ const config: Config = {
           500: "#f5a623",
         },
         signal: {
+          200: "#b8f1fc",
           300: "#8be9fd",
           400: "#4dd8f0",
           500: "#22b8d8",
+          600: "#178aa6",
         },
         mist: {
           100: "#eaf6ef",
+          200: "#d3e6da",
           300: "#bcd2c7",
+          400: "#9db8ab",
           500: "#84a094",
+          600: "#6b8578",
           700: "#546e62",
         },
       },
@@ -62,6 +69,12 @@ const config: Config = {
         lift: "0 26px 50px -24px rgba(0,0,0,0.95), 0 0 0 1px rgba(61,255,143,0.25), 0 14px 44px -16px rgba(23,224,110,0.4)",
         terminal:
           "0 30px 70px -28px rgba(0,0,0,1), 0 0 0 1px rgba(61,255,143,0.16), 0 0 90px -30px rgba(23,224,110,0.55)",
+        panel:
+          "0 14px 36px -24px rgba(0,0,0,0.9), inset 0 1px 0 rgba(234,246,239,0.045)",
+        inset: "inset 0 1px 0 rgba(234,246,239,0.06)",
+      },
+      maxWidth: {
+        shell: "80rem",
       },
       backgroundImage: {
         grid: "linear-gradient(to right, rgba(125,255,176,0.055) 1px, transparent 1px), linear-gradient(to bottom, rgba(125,255,176,0.055) 1px, transparent 1px)",
@@ -116,6 +129,13 @@ const config: Config = {
           "60%": { transform: "scale(1.25)" },
           "100%": { transform: "scale(1)" },
         },
+        "fade-in": {
+          from: { opacity: "0" },
+          to: { opacity: "1" },
+        },
+        dash: {
+          to: { strokeDashoffset: "-24" },
+        },
       },
       animation: {
         blink: "blink 1.1s step-end infinite",
@@ -127,6 +147,8 @@ const config: Config = {
         scan: "scan 5s linear infinite",
         "spin-slow": "spin-slow 46s linear infinite",
         pop: "pop 0.35s cubic-bezier(0.22,1,0.36,1) both",
+        "fade-in": "fade-in 0.35s ease-out both",
+        dash: "dash 1.6s linear infinite",
       },
     },
   },

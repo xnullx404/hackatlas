@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import MissionPlanner from "@/components/MissionPlanner";
+import LearnMissionCards from "@/components/learn/LearnMissionCards";
 import { COMPARISONS } from "@/lib/comparisons";
 
 export const metadata: Metadata = {
@@ -34,9 +35,80 @@ export default function MissionsPage() {
         pro tips, exportable as a script.
       </p>
 
-      <div className="mt-12">
-        <MissionPlanner />
+
+      {/* Two paths: plan a workflow, or learn the theory behind it. */}
+      <section aria-label="Plan or learn" className="mt-10 grid gap-4 md:grid-cols-2">
+        <a
+          href="#planner"
+          className="card-sheen glass group rounded-2xl p-6 transition duration-300 hover:-translate-y-0.5 hover:shadow-lift motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+        >
+          <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-phosphor-300">
+            Path 01 · Do
+          </p>
+          <span className="heading mt-2 block text-2xl">Plan a mission</span>
+          <span className="mt-2 block text-sm leading-relaxed text-mist-300">
+            You have a goal and an authorised target. The Mission Planner
+            below chains catalog tools into an ordered workflow with exact
+            commands, expected output and an exportable script.
+          </span>
+          <span className="mt-4 block font-mono text-xs text-phosphor-300">
+            Jump to the planner ↓
+          </span>
+        </a>
+        <Link
+          href="/missions/learn"
+          className="card-sheen glass group rounded-2xl p-6 transition duration-300 hover:-translate-y-0.5 hover:shadow-lift motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+        >
+          <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-signal-300">
+            Path 02 · Learn
+          </p>
+          <span className="heading mt-2 block text-2xl">
+            Mission Maps — learn first
+          </span>
+          <span className="mt-2 block text-sm leading-relaxed text-mist-300">
+            New to this? Four beginner journeys — network analysis, OSINT,
+            blue team operations and web security — teach the why behind
+            the tools, with synthetic examples and a knowledge check per
+            mission.
+          </span>
+          <span className="mt-4 block font-mono text-xs text-signal-300">
+            Open Mission Maps →
+          </span>
+        </Link>
+      </section>
+
+      <div id="planner" className="mt-14 scroll-mt-24">
+        <p className="eyebrow">$ ./hackatlas --mission-planner</p>
+        <h2 className="heading mt-2 text-3xl">
+          Mission <span className="text-gradient">Planner</span>
+        </h2>
+        <div className="mt-8">
+          <MissionPlanner />
+        </div>
       </div>
+
+      <section className="mt-20">
+        <p className="eyebrow">$ ./hackatlas --learn</p>
+        <h2 className="heading mt-2 text-3xl">
+          Or learn it properly:{" "}
+          <span className="text-gradient">Mission Maps</span>
+        </h2>
+        <p className="mt-3 max-w-3xl text-mist-300">
+          Beginner journeys with progress tracking and knowledge checks.
+          Finish one, then come back and plan with intent.
+        </p>
+        <div className="mt-6">
+          <LearnMissionCards compact />
+        </div>
+        <p className="mt-4 font-mono text-sm">
+          <Link
+            href="/missions/learn"
+            className="text-phosphor-300 underline-offset-4 hover:underline"
+          >
+            See all learning missions →
+          </Link>
+        </p>
+      </section>
 
       <section className="mt-20">
         <p className="eyebrow">$ diff --tools</p>

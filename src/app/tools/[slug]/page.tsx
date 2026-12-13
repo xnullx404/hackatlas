@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import BookmarkButton from "@/components/BookmarkButton";
 import CommandBlock from "@/components/CommandBlock";
+import RepoIntelligence, {
+  RepoIntelligenceSkeleton,
+} from "@/components/RepoIntelligence";
 import Reveal from "@/components/Reveal";
 import ToolCard, { DifficultyBadge } from "@/components/ToolCard";
 import {
@@ -20,6 +24,10 @@ import {
   getTools,
 } from "@/lib/data";
 import { formatStars } from "@/lib/types";
+
+// Regenerate at most every 6 hours so Repository Intelligence stays fresh
+// (matching the GitHub fetch cache in src/lib/github.ts).
+export const revalidate = 21600;
 
 export async function generateStaticParams() {
   const tools = await getTools();
@@ -178,6 +186,12 @@ export default async function ToolDetailPage({
             </p>
           </div>
         </aside>
+      </div>
+
+      <div className="mt-16">
+        <Suspense fallback={<RepoIntelligenceSkeleton />}>
+          <RepoIntelligence tool={tool} />
+        </Suspense>
       </div>
 
       {related.length > 0 && (

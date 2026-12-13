@@ -1,8 +1,12 @@
 # HackAtlas 🗺️
 
-**hackatlas.me** — a global directory of open-source ethical hacking tools curated from GitHub.
+**HACKATLAS — THE OPEN-SOURCE CYBERSECURITY INTELLIGENCE PLATFORM**
 
-Every tool gets a plain-English description, difficulty rating, install command with a copy button, a real usage example, and a link to the official repository. Visitors can search, filter, and submit tools; registered users can bookmark tools and track their submissions; the owner manages everything from a built-in, role-protected admin panel.
+*Discover the tools. Understand the ecosystem. Master the knowledge.*
+
+**hackatlas.me** — discover open-source cybersecurity tools, track repository health, explore how tools connect, compare them honestly, plan real workflows, and learn through interactive missions and a command academy.
+
+Every tool gets a plain-English description, difficulty rating, install command with a copy button, a real usage example, live repository intelligence (stars, forks, issues, maintenance status from the GitHub API), and a link to the official repository. Visitors can search, filter, and submit tools; registered users can bookmark tools, save mission plans and learning progress; the owner manages everything from a built-in, role-protected admin panel.
 
 > ⚠️ Educational and authorized testing only. See `/disclaimer` on the site.
 
@@ -156,6 +160,44 @@ then the planner still works fully; saves fall back to the visitor's
 browser storage and the bookmarks page simply shows no saved missions.
 
 Research behind this feature: `research/overnight-research.md`.
+
+## Intelligence platform (transformation sprint)
+
+- **`/intelligence`** — Intelligence Center: real ecosystem stats, repository
+  activity, most-starred (labelled "Trending" only once snapshot history
+  proves star growth), project-health distribution with published
+  methodology, category distribution with interactive filters, recently
+  discovered tools. Data: GitHub public API, server-side, 6h cache
+  (`src/lib/github.ts`, `src/lib/intelligence.ts`).
+- **Repository Intelligence** on every tool page: stars, forks, open issues,
+  language, license, last update, latest release, archived status, creation
+  date, maintenance status (Archived / Active ≤30d / Recently Updated 31–90d /
+  Steady 91–180d / Low Recent Activity >180d / Unknown — never guessed).
+- **`/tool-graph`** — interactive map of 31 tools + 9 category hubs, 52
+  curated relationships (pipeline / similar / complementary) plus category and
+  shared-language edges; search, filters, zoom/pan, connected-list mobile view.
+- **`/missions/learn`** — Mission Maps: 4 beginner learning journeys (Network
+  Analysis, OSINT Fundamentals, Blue Team Operations, Web Security
+  Fundamentals), 31 steps, knowledge checks, progress tracking (localStorage
+  for visitors, Supabase sync for accounts). The planner stays at `/missions`.
+- **`/compare`** — verdict comparisons plus a compare-any-tools engine
+  (2–3 tools, shareable `?tools=a,b,c` URLs, no declared winners).
+- **`/academy`** — Command Academy: 44 searchable command references with
+  flag breakdowns, synthetic examples, common mistakes and safety notes.
+
+**Owner steps to activate everything (all optional, site degrades gracefully):**
+
+1. Run the new migrations in Supabase SQL Editor (idempotent, any order):
+   `supabase/migration-intelligence.sql` (repository snapshots),
+   `supabase/migration-learning.sql` (learning progress).
+   (`supabase/migration-missions.sql` from before still applies.)
+2. Vercel env vars: `SUPABASE_SERVICE_ROLE_KEY` (server-only, never
+   `NEXT_PUBLIC_`) and `CRON_SECRET` so the daily snapshot cron
+   (`vercel.json` → `/api/cron/snapshot`, 03:00 UTC) can record star/fork
+   history. Trending + activity timelines switch on automatically once
+   snapshots accumulate (≥2 snapshots spanning ≥7 days).
+3. Optional but recommended: `GITHUB_TOKEN` (no-scope personal access token,
+   server-only) raises the GitHub API limit from 60/hr to 5,000/hr.
 
 ## License / content note
 

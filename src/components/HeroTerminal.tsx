@@ -109,8 +109,8 @@ export default function HeroTerminal() {
             bash — hackatlas
           </span>
           <span className="ml-auto flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-mist-500">
-            <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-phosphor-400" />
-            live
+            <span className="h-1.5 w-1.5 rounded-full bg-phosphor-400" />
+            demo
           </span>
         </div>
 

@@ -4,6 +4,13 @@
 
 :root {
   color-scheme: dark;
+  /* Tactical Atlas Terminal tokens (mirror tailwind.config.ts) */
+  --atlas-ink: #060b0f;
+  --atlas-surface: #0a1219;
+  --atlas-border: rgba(33, 57, 79, 0.8);
+  --atlas-phosphor: #3dff8f;
+  --atlas-signal: #4dd8f0;
+  --atlas-mist: #bcd2c7;
 }
 
 html {
@@ -94,6 +101,34 @@ body {
   .skeleton {
     @apply animate-shimmer rounded-lg bg-[linear-gradient(100deg,rgba(22,41,58,0.7)_40%,rgba(47,77,104,0.55)_50%,rgba(22,41,58,0.7)_60%)] bg-[length:200%_100%];
   }
+  /* ── Platform design-system additions (additive; safe to adopt) ── */
+  /* Standard page section shell: consistent width + horizontal padding */
+  .section-shell {
+    @apply relative mx-auto w-full max-w-shell px-4 sm:px-6;
+  }
+  /* Deep-slate surface panel — the default card across platform pages */
+  .panel {
+    @apply rounded-2xl border border-ink-700/80 bg-gradient-to-b from-ink-850/90 to-ink-900/90 shadow-panel backdrop-blur;
+  }
+  .panel-hover {
+    @apply transition duration-300 hover:-translate-y-0.5 hover:border-phosphor-500/40 hover:shadow-lift;
+  }
+  /* Small mono metadata chip (language, category, platform…) */
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-ink-600/80 bg-ink-900/60 px-2.5 py-0.5 font-mono text-[11px] text-mist-400;
+  }
+  /* Honest data-provenance note under catalog-derived panels */
+  .provenance {
+    @apply font-mono text-[11px] leading-relaxed text-mist-500;
+  }
+  /* Empty state for lists/grids with no results */
+  .empty-state {
+    @apply flex flex-col items-center gap-2 rounded-2xl border border-dashed border-ink-600/80 bg-ink-900/50 px-6 py-12 text-center text-sm text-mist-400;
+  }
+  /* Phosphor hairline divider */
+  .hairline {
+    @apply h-px bg-gradient-to-r from-transparent via-phosphor-500/40 to-transparent;
+  }
 }
 
 @layer utilities {
@@ -177,5 +212,14 @@ body {
   }
   .card-sheen::before {
     display: none;
+  }
+  /* Looping ambient motion stops entirely rather than jumping to its end */
+  .animate-marquee,
+  .animate-float,
+  .animate-scan,
+  .animate-dash,
+  .animate-spin-slow,
+  .animate-pulse-dot {
+    animation: none !important;
   }
 }
