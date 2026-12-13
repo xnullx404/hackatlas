@@ -164,11 +164,11 @@ export function SignupForm() {
         </div>
         <div>
           <label className="label" htmlFor="password">Password</label>
-          <input id="password" name="password" type="password" required minLength={6} className="input" autoComplete="new-password" placeholder="At least 6 characters" />
+          <input id="password" name="password" type="password" required minLength={10} className="input" autoComplete="new-password" placeholder="At least 10 characters" />
         </div>
         <div>
           <label className="label" htmlFor="confirm">Confirm password</label>
-          <input id="confirm" name="confirm" type="password" required minLength={6} className="input" autoComplete="new-password" />
+          <input id="confirm" name="confirm" type="password" required minLength={10} className="input" autoComplete="new-password" />
         </div>
         <AuthError message={error} />
         <button type="submit" disabled={busy} className="btn-primary w-full">
@@ -299,11 +299,11 @@ export function ResetPasswordForm() {
     <form onSubmit={onSubmit} className="space-y-4">
       <div>
         <label className="label" htmlFor="password">New password</label>
-        <input id="password" name="password" type="password" required minLength={6} className="input" autoComplete="new-password" placeholder="At least 6 characters" />
+        <input id="password" name="password" type="password" required minLength={10} className="input" autoComplete="new-password" placeholder="At least 10 characters" />
       </div>
       <div>
         <label className="label" htmlFor="confirm">Confirm new password</label>
-        <input id="confirm" name="confirm" type="password" required minLength={6} className="input" autoComplete="new-password" />
+        <input id="confirm" name="confirm" type="password" required minLength={10} className="input" autoComplete="new-password" />
       </div>
       <AuthError message={error} />
       <button type="submit" disabled={busy || loading} className="btn-primary w-full">

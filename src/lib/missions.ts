@@ -496,9 +496,24 @@ export const OS_INSTALL_HINT: Record<MissionOS, string> = {
   windows: "Run everything inside WSL2 with Kali or Ubuntu — these tools assume a Linux shell. Paths and commands then work exactly as written.",
 };
 
-/** Strip shell metacharacters/whitespace so a pasted target can't break commands. */
+/**
+ * Strip shell metacharacters/whitespace so a pasted target can't break
+ * commands — and reject argument injection: a target starting with "-"
+ * would be parsed as a tool flag (e.g. nmap --script=...) in generated
+ * commands and the downloadable .sh. Found by external pentest 2026-12-13.
+ * Applies to form input AND share-link URL params (same code path).
+ */
 export function sanitizeTarget(raw: string): string {
-  return raw.trim().replace(/[\s;|&$`"'<>(){}\[\]\\!#*?~]/g, "").slice(0, 120);
+  const cleaned = raw
+    .trim()
+    .replace(/[\s;|&$`"'<>(){}\[\]\\!#*?~]/g, "")
+    .slice(0, 120);
+  // Reject flag-like targets anywhere a host/URL begins.
+  const hostPart = cleaned.replace(/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//, "");
+  if (hostPart.startsWith("-")) return "";
+  // Only allow hostname / IP / CIDR / URL / username shaped targets.
+  if (!/^[A-Za-z0-9][A-Za-z0-9._\-\/:@%+=]*$/.test(cleaned)) return "";
+  return cleaned;
 }
 
 export function fillCommand(command: string, target: string): string {

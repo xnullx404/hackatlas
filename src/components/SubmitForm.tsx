@@ -84,6 +84,9 @@ export default function SubmitForm({ categories }: { categories: Category[] }) {
         <input
           id="github_url"
           name="github_url"
+          type="url"
+          pattern="https://github\.com/.+"
+          title="A GitHub repository URL, e.g. https://github.com/owner/repo"
           required
           className="input font-mono"
           placeholder="https://github.com/projectdiscovery/katana"
